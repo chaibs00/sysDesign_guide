@@ -14,13 +14,10 @@ window.SITE = {
       pages: [
         ["index.html", "Overview"],
         ["intro.html", "System Design ?"],
-        ["machine-basics.html", "What One Machine Can Do"],
-        ["requirements.html", "System Requirements"],
+        ["comp-arch.html", "Computer Architecture"],
+        ["cap.html", "CAP Theorem"],
         ["estimation.html", "Back-of-the-Envelope Estimation"],
-        ["latency.html", "Latency Numbers"],
-        ["availability.html", "Availability and Reliability"],
         ["consistency.html", "Consistency Models"],
-        ["cap-pacelc.html", "CAP and PACELC"],
         ["distributed.html", "From One Server to Distributed Systems"],
         ["tradeoffs.html", "Design Trade-offs"]
       ],

@@ -1319,3 +1319,680 @@ html[data-theme="dark"]  #themeBtn { color: #f5c542; }
 .prose .eg p { font-size: .9rem; }
 .prose .eg ul.ticks li::before { background: var(--c-production); }
 .prose .eg .flow { background: var(--surface); }
+
+
+/* ============================================================================
+   23. FIGURE CAPTIONS
+   ========================================================================== */
+
+.fig figcaption {
+  margin-top: .6rem;
+  font-family: var(--ff-mono); font-size: .76rem; line-height: 1.5;
+  color: var(--muted); text-align: center;
+}
+
+
+/* ============================================================================
+   24. UNIT LADDER — bit → byte → KB → … → TB
+   A sequence, so it is an <ol> and the ×1024 links are part of the structure.
+   ========================================================================== */
+
+.prose ol.units {
+  display: flex; flex-wrap: wrap; align-items: stretch;
+  gap: .35rem; list-style: none;
+  margin: 1.3rem 0 1.4rem; padding: 0;
+  max-width: var(--measure);
+}
+
+.prose ol.units li {
+  flex: 1 1 5.2rem; margin: 0;
+  padding: .5rem .6rem;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: 9px;
+  border-top: 2px solid var(--c-foundations);
+  text-align: center;
+}
+.prose ol.units b {
+  display: block;
+  font-family: var(--ff-display); font-size: .95rem; font-weight: 600;
+  color: var(--text);
+}
+.prose ol.units span {
+  display: block; margin-top: .1rem;
+  font-family: var(--ff-mono); font-size: .7rem; color: var(--muted);
+}
+
+/* the ×1024 jump between the storage units */
+.prose ol.units li:nth-child(n+3) { position: relative; }
+.prose ol.units li:nth-child(n+3)::before {
+  content: "×1024";
+  position: absolute; left: -.35rem; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--ff-mono); font-size: .58rem; color: var(--muted);
+  background: var(--paper); padding: .1rem .1rem;
+}
+
+
+/* ============================================================================
+   25. MEMORY HIERARCHY
+   Each level lights in turn, top to bottom — the CPU walking down the ladder
+   until it finds the data.
+   ========================================================================== */
+
+.mem { width: 100%; height: auto; display: block; }
+
+.mem .ax { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.mem .ax-head { fill: var(--line); }
+.mem .ax-t {
+  fill: var(--muted); text-anchor: middle;
+  font-family: var(--ff-mono); font-size: 8.5px;
+}
+
+.mem .r { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.mem .nm {
+  fill: var(--text); text-anchor: middle;
+  font-family: var(--ff-display); font-size: 12px; font-weight: 600;
+}
+.mem .dt {
+  fill: var(--muted); text-anchor: middle;
+  font-family: var(--ff-mono); font-size: 8.5px;
+}
+
+/* the walk down: 6 levels, 1.2s each */
+.mem .lay .r,
+.mem .lay .nm { animation: mem-lit 7.2s linear infinite; }
+.mem .lay .nm { animation-name: mem-lit-t; }
+
+.mem .lay:nth-of-type(1) * { animation-delay: 0s; }
+.mem .lay:nth-of-type(2) * { animation-delay: 1.2s; }
+.mem .lay:nth-of-type(3) * { animation-delay: 2.4s; }
+.mem .lay:nth-of-type(4) * { animation-delay: 3.6s; }
+.mem .lay:nth-of-type(5) * { animation-delay: 4.8s; }
+.mem .lay:nth-of-type(6) * { animation-delay: 6.0s; }
+
+@keyframes mem-lit {
+  0%, 12%   { stroke: var(--c-foundations); fill: var(--iris-soft); }
+  18%, 100% { stroke: var(--line); fill: var(--surface); }
+}
+@keyframes mem-lit-t {
+  0%, 12%   { fill: var(--c-foundations); }
+  18%, 100% { fill: var(--text); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mem .lay * { animation: none; }
+}
+
+
+/* ============================================================================
+   26. SPEED BARS
+   Widths are relative to RAM, so the gap between HDD and the rest is the
+   point of the chart rather than a footnote.
+   ========================================================================== */
+
+.prose ul.speeds {
+  list-style: none; padding: 0;
+  margin: 1.2rem 0 1.5rem; max-width: var(--measure);
+}
+.prose ul.speeds li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 9rem;
+  align-items: center; gap: .8rem;
+  margin: 0 0 .5rem;
+}
+
+.speeds__n {
+  font-family: var(--ff-display); font-size: .85rem; font-weight: 600;
+  color: var(--text);
+}
+.speeds__track {
+  height: .65rem; border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.speeds__bar {
+  display: block; height: 100%; width: var(--v);
+  border-radius: 999px;
+  background: var(--c-foundations);
+  animation: bar-grow .9s cubic-bezier(.3, 0, .2, 1) .15s backwards;
+}
+.prose ul.speeds li[data-hl="true"] .speeds__bar { background: var(--rose); }
+.prose ul.speeds li[data-hl="true"] .speeds__v   { color: var(--rose); }
+
+.speeds__v {
+  font-family: var(--ff-mono); font-size: .76rem; color: var(--muted);
+  text-align: right;
+}
+
+@keyframes bar-grow { from { width: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .speeds__bar { animation: none; }
+}
+
+
+/* ============================================================================
+   27. CPU INSTRUCTION CYCLE
+   ========================================================================== */
+
+.cycle { width: 100%; height: auto; display: block; max-width: 33rem; margin: 0 auto; }
+
+.cycle .w { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.cycle .ar { fill: var(--line); }
+
+.cycle .r { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.cycle .nm {
+  fill: var(--text); text-anchor: middle;
+  font-family: var(--ff-display); font-size: 13px; font-weight: 600;
+}
+.cycle .dt {
+  fill: var(--muted); text-anchor: middle;
+  font-family: var(--ff-mono); font-size: 8.5px;
+}
+
+.cycle .st .r,
+.cycle .st .nm { animation: cyc-lit 3.6s linear infinite; }
+.cycle .st .nm { animation-name: cyc-lit-t; }
+
+.cycle .st:nth-of-type(1) * { animation-delay: 0s; }
+.cycle .st:nth-of-type(2) * { animation-delay: 1.2s; }
+.cycle .st:nth-of-type(3) * { animation-delay: 2.4s; }
+
+@keyframes cyc-lit {
+  0%, 22%   { stroke: var(--c-foundations); fill: var(--iris-soft); }
+  30%, 100% { stroke: var(--line); fill: var(--surface); }
+}
+@keyframes cyc-lit-t {
+  0%, 22%   { fill: var(--c-foundations); }
+  30%, 100% { fill: var(--text); }
+}
+
+/* the jump back to Fetch, at the end of each cycle */
+.cycle .w-pulse {
+  stroke: var(--c-foundations); stroke-width: 2.5; fill: none; stroke-linecap: round;
+  stroke-dasharray: 10 460;
+  animation: cyc-loop 3.6s linear infinite;
+}
+@keyframes cyc-loop {
+  0%, 72%   { stroke-dashoffset: 470; }
+  97%, 100% { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cycle .st *, .cycle .w-pulse { animation: none; }
+  .cycle .w-pulse { stroke-dasharray: none; opacity: .3; }
+}
+
+
+/* ============================================================================
+   28. SPEC TABLE
+   Same treatment as .cmp, but for any number of columns.
+   ========================================================================== */
+
+.prose .spec {
+  width: 100%; margin: 1.4rem 0 1.6rem;
+  max-width: var(--measure);
+  border-collapse: collapse;
+  border: 1px solid var(--line); border-radius: 12px;
+  overflow: hidden;
+  font-size: .88rem;
+}
+.prose .spec th, .prose .spec td { color: var(--text); }
+
+.prose .spec thead th {
+  padding: .65rem .8rem;
+  text-align: left; vertical-align: bottom;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 2px 0 var(--c-foundations);
+  font-family: var(--ff-display); font-size: .85rem; font-weight: 600;
+}
+
+.prose .spec tbody th {
+  width: 6rem;
+  padding: .6rem .8rem;
+  text-align: left; vertical-align: top;
+  font-family: var(--ff-display); font-weight: 600; font-size: .88rem;
+  color: var(--c-foundations);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  border-right: 1px solid var(--line);
+}
+.prose .spec td {
+  padding: .6rem .8rem; vertical-align: top; line-height: 1.5;
+  background: var(--surface);
+}
+.prose .spec tbody tr + tr th,
+.prose .spec tbody tr + tr td { border-top: 1px solid var(--line-soft); }
+
+.prose .spec .yes, .prose .spec .no {
+  font-family: var(--ff-mono); font-size: .76rem;
+}
+.prose .spec .yes { color: var(--c-case-studies); }
+.prose .spec .no  { color: var(--rose); }
+
+
+/* ============================================================================
+   29. RESPONSIVE — architecture page
+   ========================================================================== */
+
+@media (max-width: 620px) {
+  .prose ol.units li { flex-basis: 4.2rem; padding: .4rem .3rem; }
+  .prose ol.units li:nth-child(n+3)::before { display: none; }
+
+  .prose ul.speeds li { grid-template-columns: 2.8rem minmax(0, 1fr); gap: .5rem; }
+  .speeds__v { grid-column: 2; text-align: left; }
+
+  .prose .spec { font-size: .8rem; display: block; overflow-x: auto; }
+  .prose .spec tbody th { width: auto; }
+}
+
+
+/* ============================================================================
+   30. TRIO CARDS — moving / storing / transforming data
+   ========================================================================== */
+
+.trio {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem; margin: 1.4rem 0 1.8rem;
+  max-width: var(--measure);
+}
+
+.trio__card {
+  --accent: var(--c-apis);
+  padding: 1rem 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px;
+  border-top: 2px solid var(--accent);
+}
+.trio__card[data-kind="store"]     { --accent: var(--c-data); }
+.trio__card[data-kind="transform"] { --accent: var(--c-production); }
+
+.prose .trio__card h3 { margin: 0 0 .4rem; font-size: .98rem; color: var(--accent); }
+.prose .trio__card p  { font-size: .88rem; color: var(--muted); }
+.prose .trio__card .eg { margin-bottom: 0; border-left-color: var(--accent); }
+.prose .trio__card .eg__tag { color: var(--accent); }
+.prose .trio__card .eg p { font-size: .84rem; }
+
+
+/* ============================================================================
+   31. CAP PICKER
+   Three radios drive the triangle and the panel below it — pick two properties
+   and the third dims out. No JavaScript; the inputs are hidden but focusable.
+   ========================================================================== */
+
+.cap {
+  position: relative;
+  margin: 1.5rem 0 1.8rem; max-width: var(--measure);
+  padding: 1rem 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px;
+}
+
+.cap > input {
+  position: absolute; width: 1px; height: 1px;
+  opacity: 0; pointer-events: none;
+}
+
+/* ---- the segmented control --------------------------------------------- */
+
+.cap__tabs {
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  margin-bottom: 1rem;
+}
+.cap__tabs label {
+  flex: 1 1 9rem;
+  padding: .4rem .6rem;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper);
+  font-family: var(--ff-mono); font-size: .74rem; color: var(--muted);
+  text-align: center; cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.cap__tabs label:hover { color: var(--text); border-color: var(--iris); }
+
+#cap-cp:checked ~ .cap__tabs label[for="cap-cp"],
+#cap-ap:checked ~ .cap__tabs label[for="cap-ap"],
+#cap-ca:checked ~ .cap__tabs label[for="cap-ca"] {
+  color: var(--c-foundations);
+  border-color: var(--c-foundations);
+  background: var(--iris-soft);
+}
+/* keyboard focus has to be visible even though the input is not */
+.cap > input:focus-visible ~ .cap__tabs label[for="cap-cp"],
+.cap > input:focus-visible ~ .cap__tabs label[for="cap-ap"],
+.cap > input:focus-visible ~ .cap__tabs label[for="cap-ca"] { outline: 2px solid var(--iris); outline-offset: 2px; }
+#cap-cp:focus-visible ~ .cap__tabs label[for="cap-ap"],
+#cap-cp:focus-visible ~ .cap__tabs label[for="cap-ca"],
+#cap-ap:focus-visible ~ .cap__tabs label[for="cap-cp"],
+#cap-ap:focus-visible ~ .cap__tabs label[for="cap-ca"],
+#cap-ca:focus-visible ~ .cap__tabs label[for="cap-cp"],
+#cap-ca:focus-visible ~ .cap__tabs label[for="cap-ap"] { outline: none; }
+
+/* ---- the Venn ----------------------------------------------------------- */
+
+.cap__fig { display: block; width: 100%; max-width: 25rem; height: auto; margin: 0 auto; }
+
+/* one hue per property, translucent so the overlaps mix visibly */
+.cap .s {
+  stroke-width: 2; fill-opacity: .22;
+  transition: opacity .25s ease, fill-opacity .25s ease, stroke-width .25s ease;
+}
+.cap .s--c { stroke: var(--c-apis);         fill: var(--c-apis); }
+.cap .s--a { stroke: var(--c-case-studies); fill: var(--c-case-studies); }
+.cap .s--p { stroke: var(--c-patterns);     fill: var(--c-patterns); }
+
+.cap .nm {
+  text-anchor: middle;
+  font-family: var(--ff-display); font-size: 15px; font-weight: 600;
+  transition: opacity .25s ease;
+}
+.cap .nm--c { fill: var(--c-apis); }
+.cap .nm--a { fill: var(--c-case-studies); }
+.cap .nm--p { fill: var(--c-patterns); }
+
+.cap .mid {
+  fill: var(--muted); text-anchor: middle;
+  font-family: var(--ff-mono); font-size: 9px;
+}
+
+/* the three pairs, sitting in their own overlap */
+.cap .pr rect {
+  fill: var(--surface); stroke: var(--line); stroke-width: 1.5;
+  transition: fill .25s ease, stroke .25s ease;
+}
+.cap .pr text {
+  fill: var(--muted); text-anchor: middle;
+  font-family: var(--ff-display); font-size: 14px; font-weight: 700;
+  transition: fill .25s ease;
+}
+
+/* the chosen pair lights, the dropped property fades out */
+#cap-cp:checked ~ .cap__fig .pr--cp rect,
+#cap-ap:checked ~ .cap__fig .pr--ap rect,
+#cap-ca:checked ~ .cap__fig .pr--ca rect {
+  fill: var(--surface); stroke: var(--text); stroke-width: 2;
+}
+#cap-cp:checked ~ .cap__fig .pr--cp text,
+#cap-ap:checked ~ .cap__fig .pr--ap text,
+#cap-ca:checked ~ .cap__fig .pr--ca text { fill: var(--text); }
+
+#cap-cp:checked ~ .cap__fig .s--a,
+#cap-cp:checked ~ .cap__fig .nm--a,
+#cap-ap:checked ~ .cap__fig .s--c,
+#cap-ap:checked ~ .cap__fig .nm--c,
+#cap-ca:checked ~ .cap__fig .s--p,
+#cap-ca:checked ~ .cap__fig .nm--p { opacity: .18; }
+
+/* the two you keep get a touch more presence */
+#cap-cp:checked ~ .cap__fig .s--c, #cap-cp:checked ~ .cap__fig .s--p,
+#cap-ap:checked ~ .cap__fig .s--a, #cap-ap:checked ~ .cap__fig .s--p,
+#cap-ca:checked ~ .cap__fig .s--c, #cap-ca:checked ~ .cap__fig .s--a {
+  fill-opacity: .3; stroke-width: 2.5;
+}
+
+/* ---- the explanation ---------------------------------------------------- */
+
+.cap__p { display: none; }
+#cap-cp:checked ~ .cap__out [data-p="cp"],
+#cap-ap:checked ~ .cap__out [data-p="ap"],
+#cap-ca:checked ~ .cap__out [data-p="ca"] {
+  display: block;
+  animation: cap-in .2s ease;
+}
+@keyframes cap-in { from { opacity: 0; transform: translateY(4px); } }
+
+.cap__out {
+  margin-top: 1rem; padding-top: .9rem;
+  border-top: 1px solid var(--line-soft);
+}
+.prose .cap__out h4 {
+  margin: 0 0 .4rem; font-size: .95rem;
+  font-family: var(--ff-display); color: var(--c-foundations);
+}
+.prose .cap__out p { font-size: .9rem; margin-bottom: .5rem; }
+.prose .cap__out p:last-child { margin-bottom: 0; }
+
+.prose .cap__give, .prose .cap__use {
+  font-family: var(--ff-mono); font-size: .78rem;
+  padding-left: .75rem; border-left: 2px solid var(--line);
+}
+.prose .cap__give { color: var(--rose); border-left-color: var(--rose); }
+.prose .cap__use  { color: var(--c-case-studies); border-left-color: var(--c-case-studies); }
+
+@media (prefers-reduced-motion: reduce) {
+  #cap-cp:checked ~ .cap__out [data-p="cp"],
+  #cap-ap:checked ~ .cap__out [data-p="ap"],
+  #cap-ca:checked ~ .cap__out [data-p="ca"] { animation: none; }
+}
+
+
+/* ============================================================================
+   32. PACELC BRANCH
+   ========================================================================== */
+
+.branch { margin: 1.4rem 0 1.6rem; max-width: var(--measure); }
+
+.branch__q {
+  padding: .6rem .9rem; margin: 0 auto;
+  max-width: 22rem; text-align: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 9px;
+  font-family: var(--ff-display); font-size: .92rem; font-weight: 600;
+}
+
+.branch__arms {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem; margin-top: 1.6rem;
+  position: relative;
+}
+/* the fork */
+.branch__arms::before {
+  content: "";
+  position: absolute; left: 50%; top: -1.6rem;
+  width: 1px; height: 1.6rem;
+  background: var(--line);
+}
+.branch__arm::before {
+  content: "";
+  position: absolute; top: -.8rem;
+  width: calc(25% + .4rem); height: 1px;
+  background: var(--line);
+}
+.branch__arm[data-arm="p"]::before { left: 25%; }
+.branch__arm[data-arm="e"]::before { right: 25%; }
+
+.branch__arm {
+  --accent: var(--c-patterns);
+  position: relative;
+  padding: .85rem .9rem;
+  background: var(--surface);
+  border: 1px solid var(--line); border-left: 2px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  animation: arm-pulse 5.2s ease-in-out infinite;
+}
+.branch__arm[data-arm="e"] { --accent: var(--c-apis); animation-delay: 2.6s; }
+
+.branch__arm b {
+  display: block;
+  font-family: var(--ff-display); font-size: .92rem; color: var(--accent);
+}
+.branch__arm span {
+  display: block; margin: .2rem 0 .5rem;
+  font-size: .86rem; color: var(--muted);
+}
+.branch__arm em {
+  font-style: normal;
+  font-family: var(--ff-mono); font-size: .8rem; color: var(--text);
+  background: var(--surface-2);
+  padding: .1rem .45rem; border-radius: 5px;
+}
+
+@keyframes arm-pulse {
+  0%, 40%, 100% { border-color: var(--line); border-left-color: var(--accent); }
+  12%, 28%      { border-color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branch__arm { animation: none; }
+}
+
+
+/* ============================================================================
+   33. THROUGHPUT · LATENCY · RESPONSE TIME
+   Top: the stream, counted per second. Bottom: one request going out, being
+   worked on, and coming back — with the two brackets that name the difference.
+   ========================================================================== */
+
+.pipes { width: 100%; height: auto; display: block; }
+
+.pipes .pipe { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.pipes .hd {
+  fill: var(--text);
+  font-family: var(--ff-display); font-size: 13px; font-weight: 600;
+}
+.pipes .sub, .pipes .unit, .pipes .tag, .pipes .bs {
+  fill: var(--muted); font-family: var(--ff-mono); font-size: 8.5px;
+}
+.pipes .unit { text-anchor: end; }
+.pipes .tag  { text-anchor: middle; }
+.pipes .bs   { text-anchor: middle; }
+
+.pipes .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.pipes .bx {
+  fill: var(--text); text-anchor: middle;
+  font-family: var(--ff-display); font-size: 12px; font-weight: 600;
+}
+
+/* brackets */
+.pipes .brk { fill: none; stroke-width: 1.5; }
+.pipes .brk--lat { stroke: var(--c-apis); }
+.pipes .brk--rt  { stroke: var(--c-production); }
+.pipes .brkt {
+  text-anchor: middle;
+  font-family: var(--ff-mono); font-size: 9px;
+}
+.pipes .brkt--lat { fill: var(--c-apis); }
+.pipes .brkt--rt  { fill: var(--c-production); }
+
+/* the stream */
+.pipes .dot { fill: var(--c-foundations); animation: stream 2.4s linear infinite; }
+.pipes .dot:nth-child(1) { animation-delay: 0s; }
+.pipes .dot:nth-child(2) { animation-delay: .4s; }
+.pipes .dot:nth-child(3) { animation-delay: .8s; }
+.pipes .dot:nth-child(4) { animation-delay: 1.2s; }
+.pipes .dot:nth-child(5) { animation-delay: 1.6s; }
+.pipes .dot:nth-child(6) { animation-delay: 2.0s; }
+
+@keyframes stream {
+  from { transform: translateX(0);     opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  to   { transform: translateX(470px); opacity: 0; }
+}
+
+/* the single request: out, worked on, back */
+.pipes .one { fill: var(--rose); animation: trip 5s ease-in-out infinite; }
+
+@keyframes trip {
+  0%        { transform: translate(0, 0); }
+  26%       { transform: translate(392px, 0); }
+  30%       { transform: translate(392px, 0); opacity: 1; }
+  34%, 52%  { transform: translate(392px, 12px); opacity: 0; }
+  56%       { transform: translate(392px, 24px); opacity: 1; }
+  82%, 100% { transform: translate(0, 24px); }
+}
+
+/* the server lights while it is doing the work */
+.pipes .box--srv { animation: srv-busy 5s ease-in-out infinite; }
+@keyframes srv-busy {
+  0%, 30%   { stroke: var(--line); fill: var(--surface); }
+  36%, 50%  { stroke: var(--c-production); fill: color-mix(in srgb, var(--c-production) 10%, var(--surface)); }
+  58%, 100% { stroke: var(--line); fill: var(--surface); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipes .dot, .pipes .one, .pipes .box--srv { animation: none; }
+}
+
+
+/* ============================================================================
+   34. LATENCY NUMBERS
+   Logarithmic bars — the point is the distance between the rows, not the
+   precise width of any one of them.
+   ========================================================================== */
+
+.prose ul.lat {
+  list-style: none; padding: 0;
+  margin: 1.3rem 0 1.5rem; max-width: var(--measure);
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.prose ul.lat li {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 4.6rem;
+  align-items: center; gap: .7rem;
+  margin: 0; padding: .42rem .9rem;
+}
+.prose ul.lat li + li { border-top: 1px solid var(--line-soft); }
+
+.lat__n { font-size: .84rem; line-height: 1.35; }
+.lat__t {
+  height: .45rem; border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.lat__b {
+  display: block; height: 100%; width: var(--v);
+  border-radius: 999px; background: var(--c-foundations);
+  animation: bar-grow 1s cubic-bezier(.3, 0, .2, 1) backwards;
+}
+.lat__v {
+  font-family: var(--ff-mono); font-size: .76rem; color: var(--muted);
+  text-align: right;
+}
+
+/* the three rows to actually remember */
+.prose ul.lat li[data-hl="true"] { background: var(--surface-2); }
+.prose ul.lat li[data-hl="true"] .lat__n { font-weight: 600; }
+.prose ul.lat li[data-hl="true"] .lat__b { background: var(--rose); }
+.prose ul.lat li[data-hl="true"] .lat__v { color: var(--rose); }
+
+/* stagger the reveal so the log scale reads as a climb */
+.prose ul.lat li:nth-child(1)  .lat__b { animation-delay: .05s; }
+.prose ul.lat li:nth-child(2)  .lat__b { animation-delay: .10s; }
+.prose ul.lat li:nth-child(3)  .lat__b { animation-delay: .15s; }
+.prose ul.lat li:nth-child(4)  .lat__b { animation-delay: .20s; }
+.prose ul.lat li:nth-child(5)  .lat__b { animation-delay: .25s; }
+.prose ul.lat li:nth-child(6)  .lat__b { animation-delay: .30s; }
+.prose ul.lat li:nth-child(7)  .lat__b { animation-delay: .35s; }
+.prose ul.lat li:nth-child(8)  .lat__b { animation-delay: .40s; }
+.prose ul.lat li:nth-child(9)  .lat__b { animation-delay: .45s; }
+.prose ul.lat li:nth-child(10) .lat__b { animation-delay: .50s; }
+.prose ul.lat li:nth-child(11) .lat__b { animation-delay: .55s; }
+.prose ul.lat li:nth-child(12) .lat__b { animation-delay: .60s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lat__b { animation: none; }
+}
+
+
+/* ============================================================================
+   35. RESPONSIVE — CAP page
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .trio { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .cap__tabs label { flex-basis: 100%; text-align: left; }
+  .branch__arms { grid-template-columns: minmax(0, 1fr); }
+  .branch__arms::before { display: none; }
+  .branch__arm::before { display: none; }
+
+  .prose ul.lat li { grid-template-columns: minmax(0, 1fr) 4.2rem; gap: .3rem .6rem; }
+  .prose ul.lat .lat__t { grid-column: 1 / -1; }
+}
