@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/main.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -21,49 +20,380 @@
 
 <h1 style="color: var(--c-foundations);">System Design ?</h1>
 
+<p class="lede">System design is a crucial part of the Software Development Life Cycle (SDLC). It's the process of deciding how a software system should be built.</p>
 
-<p class="lede">It is not memorising architectures. It is choosing where to put the cost, then being able to say why.</p>
+<p style="margin-bottom:.5rem">It describes :</p>
 
-<p>Every system does three things: it moves data, it stores data, and it computes over data. System design is deciding <em>where</em> each of those happens, <em>how many copies</em> exist, and <em>what happens when one of them dies</em>. Everything else — the tools, the vendor names, the diagrams — is detail hanging off those three decisions.</p>
-
-<h2 id="the-only-real-constraint">The only real constraint</h2>
-<p>A single machine can do a lot. Modern hardware handles tens of thousands of requests per second and holds terabytes of disk. Most systems in the world are one box and a database, and they are fine.</p>
-<p>You add complexity for exactly two reasons: the work no longer fits on one machine, or you cannot afford for that one machine to be down. Scale and availability. If neither applies, adding a queue makes your system worse, not better.</p>
-
-<blockquote>The senior move in an interview is not naming more components. It is knowing which component you can leave out.</blockquote>
-
-<h2 id="the-shape-of-every-design">The shape of every design</h2>
-<p>Nearly every design you will be asked for is a variation on the same skeleton:</p>
-<ul>
-  <li><strong>A client</strong> sending requests over the network.</li>
-  <li><strong>An entry point</strong> that spreads load and rejects abuse — load balancer, gateway, CDN.</li>
-  <li><strong>Stateless services</strong> doing the actual work, which you can add and remove freely because they hold nothing.</li>
-  <li><strong>Stateful storage</strong> — databases, caches, object stores — which is where all the genuinely hard problems live.</li>
-  <li><strong>Asynchronous paths</strong> for work that does not have to finish before you answer the user.</li>
+<ul class="ticks">
+  <li>what components the system needs</li>
+  <li>what each component is responsible for</li>
+  <li>how the components communicate</li>
+  <li>how data moves through the system</li>
+  <li>how the system behaves when something goes wrong</li>
 </ul>
-<p>The interesting part is never the skeleton. It is which piece of state you decided to duplicate, and what you gave up to do it.</p>
 
-<h2 id="reads-and-writes-are-different-problems">Reads and writes are different problems</h2>
-<p>Scaling reads is close to solved: copy the data. Add replicas, add caches, add a CDN. Copies are cheap and each one serves traffic independently.</p>
-<p>Scaling writes is hard, because two copies that both accept writes will eventually disagree. Every distributed-systems concept you will meet — quorums, leaders, consensus, sagas, conflict resolution — exists to manage that disagreement. So the first question worth asking about any system is the read-to-write ratio. A feed is 100:1 reads. A metrics pipeline is the opposite. They end up looking nothing alike.</p>
+<p>A good system should do more than just work. It should also be <span class="pill">reliable</span>, <span class="pill">scalable</span>, <span class="pill">secure</span>, and <span class="pill">maintainable</span>.</p>
 
-<h2 id="every-answer-is-a-trade">Every answer is a trade</h2>
-<p>There is no configuration that is fast, consistent, cheap and always available. You are always spending one of those to buy another:</p>
-<table>
-  <tr><th>You want</th><th>You pay with</th></tr>
-  <tr><td>Lower read latency</td><td>Stale data, and cache invalidation bugs</td></tr>
-  <tr><td>Strong consistency</td><td>Higher latency, lower availability during partitions</td></tr>
-  <tr><td>Higher write throughput</td><td>Partitioning, and losing cross-shard transactions</td></tr>
-  <tr><td>Independent teams and deploys</td><td>Network calls between services, and harder debugging</td></tr>
-  <tr><td>Never losing data</td><td>More replicas, more cost, slower writes</td></tr>
-</table>
-<p>Saying "we'll cache it" is not an answer. Saying "we'll cache it, accept up to 30 seconds of staleness on the follower count, and invalidate on write for anything involving money" is one.</p>
 
-<div class="note"><p><b>The test for a good design.</b> Point at any box and ask: if this disappears right now, what does the user see? If you cannot answer for every box, the design is not finished.</p></div>
 
-<h2 id="how-to-use-this-guide">How to use this guide</h2>
-<p>Foundations gives you the measuring tools. Building blocks, data and communication are reference — read once, come back when you need them. Scale and resilience is the reasoning layer. Case studies are where it becomes real, and the interview playbook is how you deliver it under time pressure.</p>
+
+
+
+
+<!-- Section : SDLC -->
+
+<h2 id="sdlc">About SDLC (software development life cycle)</h2>
+
+<p>Software goes through several stages, from understanding the problem to
+maintaining the final product. Design is the bridge between requirements and
+implementation.</p>
+
+<figure class="fig">
+  <svg class="sdlc" viewBox="0 0 660 430" role="img"
+       aria-label="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning.">
+
+    <!-- the ring -->
+    <circle class="ring" cx="330" cy="215" r="130"/>
+    <circle class="ring-pulse" cx="330" cy="215" r="130"/>
+
+    <!-- centre -->
+    <text class="mid" x="330" y="211">SDLC</text>
+    <text class="mid-s" x="330" y="228">it never really stops</text>
+
+    <!-- 1 · top -->
+    <g class="ph ph--t">
+      <circle class="d" cx="330" cy="85" r="22"/>
+      <text class="n" x="330" y="89">1</text>
+      <text class="t" x="330" y="44">Planning</text>
+      <text class="s" x="330" y="56">define the goal</text>
+    </g>
+
+    <!-- 2 · upper right -->
+    <g class="ph ph--r">
+      <circle class="d" cx="442" cy="135" r="22"/>
+      <text class="n" x="442" y="139">2</text>
+      <text class="t" x="474" y="132">Analysis</text>
+      <text class="s" x="474" y="144">understand the needs</text>
+    </g>
+
+    <!-- 3 · lower right -->
+    <g class="ph ph--r">
+      <circle class="d" cx="442" cy="215" r="22"/>
+      <text class="n" x="442" y="219">3</text>
+      <text class="t" x="474" y="212">Design</text>
+      <text class="s" x="474" y="224">plan the solution</text>
+    </g>
+
+    <!-- 4 · lower right / bottom -->
+    <g class="ph ph--r">
+      <circle class="d" cx="398" cy="318" r="22"/>
+      <text class="n" x="398" y="322">4</text>
+      <text class="t" x="430" y="315">Implementation</text>
+      <text class="s" x="430" y="327">build the system</text>
+    </g>
+
+    <!-- 5 · lower left -->
+    <g class="ph ph--l">
+      <circle class="d" cx="262" cy="318" r="22"/>
+      <text class="n" x="262" y="322">5</text>
+      <text class="t" x="230" y="315">Testing</text>
+      <text class="s" x="230" y="327">check the system</text>
+    </g>
+
+    <!-- 6 · upper left -->
+    <g class="ph ph--l">
+      <circle class="d" cx="218" cy="215" r="22"/>
+      <text class="n" x="218" y="219">6</text>
+      <text class="t" x="186" y="212">Deployment</text>
+      <text class="s" x="186" y="224">release to users</text>
+    </g>
+
+    <!-- 7 · upper left -->
+    <g class="ph ph--l">
+      <circle class="d" cx="218" cy="135" r="22"/>
+      <text class="n" x="218" y="139">7</text>
+      <text class="t" x="186" y="132">Maintenance</text>
+      <text class="s" x="186" y="144">keep it running</text>
+    </g>
+
+  </svg>
+</figure>
+
+<div class="note">
+  <p><b>Not always a linear process:</b> In Agile development, the team works in short iterations, designing, building, testing, and improving the system step by step. </p>
+</div>
+
+
+
+
+<!-- High-level vs Low-level Design -->
+<h2 id="hld-lld">High-level Design (HLD) vs low-level Design (LLD)</h2>
+
+<div class="split">
+  <section class="split__card" data-kind="hld">
+    <h3>High-level design</h3>
+    <p class="split__q">What components do we need, and how do they work together?</p>
+    <p>The big picture: the main parts of the system and how they interact.</p>
+    <ul>
+      <li>system architecture</li>
+      <li>main services or modules</li>
+      <li>databases and storage</li>
+      <li>communication between components</li>
+      <li>major data flows</li>
+    </ul>
+  </section>
+
+  <section class="split__card" data-kind="lld">
+    <h3>Low-level design</h3>
+    <p class="split__q">How should each component be implemented?</p>
+    <p>One level down: how a particular component actually works inside.</p>
+    <ul>
+      <li>classes and interfaces</li>
+      <li>methods and functions</li>
+      <li>data structures</li>
+      <li>internal logic</li>
+    </ul>
+  </section>
+</div>
+
+
+
+
+
+
+
+
+
+
+<!-- How to approach a design -->
+
+<!-- How to approach a design -->
+
+<h2 id="approach">How to approach a design</h2>
+
+<p>Seven steps. Open one to see what it involves.</p>
+
+<div class="steps">
+
+  <details class="step">
+    <summary>Understand the requirements</summary>
+    <div class="step__body">
+      <p>Start by understanding what the system needs to do and what constraints it must meet.</p>
+
+      <dl class="pair">
+        <dt>Functional</dt><dd>what the system should do</dd>
+        <dt>Non-functional</dt><dd>how well the system should do it</dd>
+      </dl>
+
+      <div class="eg">
+        <span class="eg__tag">example — food delivery</span>
+        <ul class="ticks">
+          <li><b>Functional:</b> create accounts, browse restaurants, place orders, process payments.</li>
+          <li><b>Non-functional:</b> handle many users, respond quickly, and remain available during high traffic.</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="step">
+    <summary>Identify the main components</summary>
+    <div class="step__body">
+      <p>Break the system into smaller parts, each with one clear responsibility.</p>
+
+      <div class="eg">
+        <span class="eg__tag">example — food delivery</span>
+        <p class="flow">Users <span>→</span> Restaurant service <span>→</span> Order service <span>→</span> Payment service</p>
+      </div>
+
+      <p>Databases, caches, queues and notification services usually join later.</p>
+    </div>
+  </details>
+
+  <details class="step">
+    <summary>Define how components communicate</summary>
+    <div class="step__body">
+      <p>Pick the style of communication each link needs:</p>
+      <ul class="pills pills--sm">
+        <li>HTTP / REST</li><li>gRPC</li><li>message queues</li><li>events</li>
+      </ul>
+      <ul>
+        <li ><b>Synchronous</b> : when the caller needs an answer immediately.</li>
+        <li><b>Asynchronous</b> : when the caller can continue without waiting for a response.</li>
+      </ul>
+
+      <div class="eg">
+        <span class="eg__tag">example - food delivery</span>
+        <p>Order confirmation is <b>synchronous</b> because the user waits for a response. Sending the receipt by email is <b>asynchronous</b> because it can be processed later.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="step">
+    <summary>Choose data storage</summary>
+    <div class="step__body">
+
+      <p>Choose the storage based on the <strong>type of data</strong> and how the
+      system needs to <strong>read and write it</strong>.</p>
+
+      <ul class="pills pills--sm">
+        <li>relational</li><li>NoSQL</li><li>object storage</li><li>cache</li>
+      </ul>
+
+      <div class="eg">
+        <span class="eg__tag">example — food delivery</span>
+        <p>Orders and payments can use a <b>relational database</b> for consistent
+        transactions. Restaurant menus can be <b>cached</b> because they are read often
+        but do not change frequently.</p>
+      </div>
+    </div>
+  </details>
+
+
+
+  <details class="step">
+    <summary>Plan for scale and failures</summary>
+    <div class="step__body">
+      <ul class="ticks">
+        <li>What happens when traffic increases?</li>
+        <li>What happens if a server goes down?</li>
+        <li>What happens if the database becomes unavailable?</li>
+        <li>Can the system handle the extra load?</li>
+        <li>Can one failed component bring down the whole system?</li>
+      </ul>
+
+      <p>Use techniques such as <strong>caching, replication, load balancing,
+      queues</strong> and <strong>redundancy</strong> when needed.</p>
+
+      <div class="eg">
+        <span class="eg__tag">example — food delivery</span>
+        <p>During a busy weekend evening, traffic can increase rapidly. Using
+        <b>multiple servers</b> and a <b>load balancer</b> helps the system handle the extra
+        traffic without crashing.</p>
+      </div>
+    </div>
+  </details>
+
+
+
+  <details class="step">
+    <summary>Consider security</summary>
+    <div class="step__body">
+      <p>Security should be part of the design from the beginning.</p>
+
+      <ul class="pills pills--sm">
+        <li>authentication</li><li>authorization</li><li>encryption</li>
+        <li>secure communication</li><li>rate limiting</li>
+      </ul>
+
+      <div class="eg">
+        <span class="eg__tag">example — food delivery</span>
+        <p>A driver should only see the delivery details for their assigned
+        orders. <b>Sensitive payment data</b> should be protected and stored
+        securely.</p>
+      </div>
+    </div>
+  </details>
+
+
+
+
+  <details class="step">
+    <summary>Test and validate the design</summary>
+    <div class="step__body">
+       <p>Check whether the design can handle normal usage, high traffic, failures,
+        large amounts of data, and security issues. Use what you find to improve
+        the design before implementation.</p>
+    </div>
+  </details>
+
+</div>
+
+
+
+
+<!-- what makes a good design -->
+
+<h2 id="good-design">What makes a good design?</h2>
+
+<p>Not simply one that works — one that survives growth, failure, change and
+the cost of running it.</p>
+
+<div class="quals">
+
+  <details class="qual" data-q="scalability">
+    <summary>Scalability<em>can it grow?</em></summary>
+    <p>Can the system handle more users, requests or data as it grows?</p>
+  </details>
+
+  <details class="qual" data-q="performance">
+    <summary>Performance<em>how fast?</em></summary>
+    <p>How quickly does the system respond? ( <b>latency</b>, <b>response time</b> and <b>throughput</b>).</p>
+  </details>
+
+  <details class="qual" data-q="reliability">
+    <summary>Reliability<em>does it keep working?</em></summary>
+    <p>Can the system continue working when a component fails? </p>
+  </details>
+
+  <details class="qual" data-q="availability">
+    <summary>Availability<em>is it reachable?</em></summary>
+    <p>How often is the system accessible to users?</p>
+  </details>
+
+  <details class="qual" data-q="security">
+    <summary>Security<em>who can do what?</em></summary>
+    <p>Can users access only what they are allowed to access, and is sensitive
+    information protected from everyone else ?</p>
+  </details>
+
+  <details class="qual" data-q="maintainability">
+    <summary>Maintainability<em>can we change it?</em></summary>
+    <p>Can developers understand, fix and extend the system easily? </p>
+  </details>
+
+  <details class="qual" data-q="cost">
+    <summary>Cost<em>How does it cost to run?</em></summary>
+    <p>A good design should meet the requirements without adding
+    unnecessary infrastructure or operational costs.</p>
+  </details>
+
+</div>
+
+
+<h2 id="trade-offs">It is all trade-offs</h2>
+
+<p>There is rarely a single perfect design. Every choice comes with trade-offs, so improving one part of the system may affect another.</p>
+
+<ul class="trades">
+  <li>
+    <span class="trades__move">More replicas</span>
+    <span class="trades__gain">higher availability</span>
+    <span class="trades__cost">higher cost</span>
+  </li>
+  <li>
+    <span class="trades__move">More caching</span>
+    <span class="trades__gain">faster responses</span>
+    <span class="trades__cost">more complexity</span>
+  </li>
+  <li>
+    <span class="trades__move">Stronger consistency</span>
+    <span class="trades__gain">simpler data behaviour</span>
+    <span class="trades__cost">potentially higher latency</span>
+  </li>
+  <li>
+    <span class="trades__move">More services</span>
+    <span class="trades__gain">independent scaling</span>
+    <span class="trades__cost">communication overhead</span>
+  </li>
+</ul>
+
+<blockquote>
+  The best design is not the most complicated one. It is the one that meets the
+  requirements with an appropriate level of complexity.
+</blockquote>
+
     </article>
+
     <nav data-pager aria-label="Previous and next page"></nav>
   </main>
   <aside class="toc"></aside>
