@@ -1,0 +1,848 @@
+/* ============================================================================
+   SysDesign_guide — stylesheet
+   ----------------------------------------------------------------------------
+   Palette : ink navy base, iris primary, rose secondary, plus one muted accent
+             per section (used only as hairlines, dots and small labels).
+   Type    : Space Grotesk (display) + IBM Plex Sans / Mono.
+
+   Contents
+     1.  Tokens (light)
+     2.  Tokens (dark)
+     3.  Base and resets
+     4.  Header
+     5.  Docs shell
+     6.  Sidebar
+     7.  Article / prose
+     8.  On this page (TOC)
+     9.  Search dialog
+     10. Landing page — hero
+     11. Landing page — schematic
+     12. Landing page — section cards
+     13. Landing page — strip and footer
+     14. "Coming soon" placeholder
+     15. Responsive
+   ========================================================================== */
+
+
+/* ============================================================================
+   1. TOKENS (LIGHT)
+   Everything downstream reads from these; nothing should hardcode a hex.
+   ========================================================================== */
+
+:root {
+  /* surfaces and lines */
+  --paper:     #f7f8fc;   /* page background                  */
+  --surface:   #ffffff;   /* cards, code blocks, inputs       */
+  --surface-2: #eceff8;   /* hover fills, inline code, chips  */
+  --line:      #dfe3f0;   /* visible borders                  */
+  --line-soft: #eaedf6;   /* internal dividers                */
+
+  /* text */
+  --text:  #151929;
+  --muted: #646c88;
+
+  /* brand accents */
+  --iris:      #514ecb;   /* primary   — links, active states */
+  --iris-soft: #e9e8fb;   /* primary tint background          */
+  --rose:      #c2417a;   /* secondary — used sparingly       */
+
+  /* decorative */
+  --grid:   rgba(81, 78, 203, .07);
+  --shadow: 0 1px 2px rgba(20, 24, 48, .06),
+            0 8px 24px -12px rgba(20, 24, 48, .18);
+
+  /* section accents — one per guide section.
+     Deliberately close in lightness and saturation so nine of them can sit
+     in one grid and still read as a set rather than a paintbox. */
+  --c-foundations:  #514ecb;  /* iris   */
+  --c-components:   #1d7a8c;  /* teal   */
+  --c-data:         #7f4bbd;  /* plum   */
+  --c-apis:         #0f6fb3;  /* blue   */
+  --c-patterns:     #c2417a;  /* rose   */
+  --c-production:   #a85a2b;  /* sienna */
+  --c-security:     #45568c;  /* slate  */
+  --c-case-studies: #1f7a5e;  /* pine   */
+  --c-interview:    #8a6a2f;  /* bronze */
+
+  /* the accent of whatever block you are inside; overridden per card */
+  --accent: var(--iris);
+
+  /* layout */
+  --sidebar-w: 17rem;
+  --toc-w:     13rem;
+  --header-h:  3.5rem;
+  --measure:   68ch;      /* comfortable reading width */
+
+  /* type */
+  --ff-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --ff-body:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --ff-mono:    "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+
+/* ============================================================================
+   2. TOKENS (DARK)
+   Same names, different values. Section accents are lifted in lightness so
+   they stay legible on the dark surface.
+   ========================================================================== */
+
+html[data-theme="dark"] {
+  --paper:     #0b0e18;
+  --surface:   #121728;
+  --surface-2: #1a2033;
+  --line:      #262d46;
+  --line-soft: #1d2337;
+
+  --text:  #e7e9f4;
+  --muted: #99a1c0;
+
+  --iris:      #8f8cf5;
+  --iris-soft: #1e2247;
+  --rose:      #f284ae;
+
+  --grid:   rgba(143, 140, 245, .08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4),
+            0 10px 30px -14px rgba(0, 0, 0, .7);
+
+  --c-foundations:  #8f8cf5;
+  --c-components:   #5fc4d6;
+  --c-data:         #bb93f0;
+  --c-apis:         #5fb0ee;
+  --c-patterns:     #f284ae;
+  --c-production:   #e5a06b;
+  --c-security:     #93a3dd;
+  --c-case-studies: #63c9a3;
+  --c-interview:    #d9b871;
+}
+
+
+
+/* ============================================================================
+   3. BASE AND RESETS
+   ========================================================================== */
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  /* stop anchored headings hiding under the sticky header */
+  scroll-padding-top: calc(var(--header-h) + 1.5rem);
+}
+
+/* honour the OS "reduce motion" setting everywhere at once */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--iris); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+:focus-visible {
+  outline: 2px solid var(--iris);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--ff-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+
+code, kbd, pre { font-family: var(--ff-mono); }
+
+
+/* ============================================================================
+   4. HEADER
+   ========================================================================== */
+
+.hdr {
+  position: sticky; top: 0; z-index: 40;
+  height: var(--header-h);
+  display: flex; align-items: center; gap: .75rem;
+  padding: 0 1rem;
+  /* translucent so content scrolling underneath stays faintly visible */
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.hdr__brand {
+  display: flex; align-items: center; gap: .55rem;
+  font-family: var(--ff-display); font-size: 1.06rem; font-weight: 700;
+  color: var(--text); letter-spacing: -.02em;
+}
+.hdr__brand:hover { text-decoration: none; }
+.hdr__brand .suffix { color: var(--rose); font-weight: 500; }
+
+.mark {
+  width: 1.55rem; height: 1.55rem; flex: none;
+  border-radius: 7px; background: var(--iris-soft);
+  display: grid; place-items: center;
+}
+.mark svg { width: 1rem; height: 1rem; }
+
+.hdr__spacer { flex: 1; }
+
+.search-btn {
+  display: flex; align-items: center; gap: .5rem;
+  min-width: 13rem; height: 2.15rem; padding: 0 .5rem 0 .7rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+  color: var(--muted); font: inherit; font-size: .875rem; cursor: pointer;
+}
+.search-btn:hover { border-color: var(--iris); color: var(--text); }
+.search-btn .k { margin-left: auto; }
+
+kbd {
+  font-size: .7rem; padding: .12rem .35rem; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+}
+
+.icon-btn {
+  width: 2.15rem; height: 2.15rem; flex: none;
+  display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+  color: var(--muted); cursor: pointer; padding: 0;
+}
+.icon-btn:hover { color: var(--iris); border-color: var(--iris); text-decoration: none; }
+.icon-btn svg { width: 1.05rem; height: 1.05rem; }
+
+.hdr__menu { display: none; }          /* mobile only — see §15 */
+
+/* Home icon carries the secondary accent so the two header icons differ */
+.hdr .icon-btn[aria-label="Home"] { color: var(--rose); }
+
+/* Theme toggle: a blue moon in light mode, a warm sun in dark mode.
+   These two are intentionally outside the token system — they are
+   literal depictions, not theme colours. */
+#themeBtn { transition: color .2s ease, background-color .2s ease; }
+html[data-theme="light"] #themeBtn { color: #3b82f6; }
+html[data-theme="dark"]  #themeBtn { color: #f5c542; }
+
+
+/* ============================================================================
+   5. DOCS SHELL
+   Three columns: sidebar | article | on-this-page. Collapses in §15.
+   ========================================================================== */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
+  gap: 2.5rem;
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  align-items: start;
+}
+
+
+/* ============================================================================
+   6. SIDEBAR
+   ========================================================================== */
+
+.side {
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;        /* don't scroll the page at the ends */
+  padding: 1.75rem .5rem 3rem 0;
+  border-right: 1px solid var(--line-soft);
+  scrollbar-width: thin;
+}
+
+.side__sec + .side__sec { margin-top: .2rem; }
+
+.side__toggle {
+  width: 100%; display: flex; align-items: center; gap: .5rem;
+  padding: .42rem .5rem; border: 0; border-radius: 7px;
+  background: none; color: var(--text);
+  font-family: var(--ff-display); font-size: .875rem; font-weight: 600;
+  cursor: pointer; text-align: left;
+}
+.side__toggle:hover { background: var(--surface-2); }
+
+.side__chev {
+  width: .7rem; height: .7rem; flex: none;
+  color: var(--muted); transition: transform .18s ease;
+}
+.side__sec[data-open="true"] .side__chev { transform: rotate(90deg); }
+
+.side__list {
+  list-style: none;
+  margin: .1rem 0 .35rem; margin-left: .82rem;
+  padding: 0 0 0 .55rem;
+  border-left: 1px solid var(--line);
+}
+.side__sec[data-open="false"] .side__list { display: none; }
+
+.side__list a {
+  display: block; padding: .3rem .55rem; border-radius: 6px;
+  color: var(--muted); font-size: .875rem; line-height: 1.45;
+}
+.side__list a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+.side__list a[aria-current="page"] { color: var(--iris); background: var(--iris-soft); font-weight: 600; }
+
+
+/* ============================================================================
+   7. ARTICLE / PROSE
+   ========================================================================== */
+
+.main { padding: 2.25rem 0 6rem; min-width: 0; }
+
+.crumb { font-size: .8rem; color: var(--muted); margin-bottom: .65rem; font-family: var(--ff-mono); }
+.crumb a { color: var(--muted); }
+
+.prose { max-width: var(--measure); }
+.prose h1 { font-size: clamp(1.85rem, 1.3rem + 1.6vw, 2.4rem); margin: 0 0 .45rem; }
+.prose .lede { font-size: 1.08rem; color: var(--muted); margin: 0 0 2.25rem; }
+
+/* h2 doubles as a section divider */
+.prose h2 {
+  font-size: 1.35rem; margin: 2.75rem 0 .8rem; padding-top: 1.4rem;
+  border-top: 1px solid var(--line-soft);
+}
+.prose h3 { font-size: 1.05rem; margin: 1.8rem 0 .5rem; }
+
+.prose p, .prose ul, .prose ol { margin: 0 0 1.05rem; }
+.prose ul, .prose ol { padding-left: 1.2rem; }
+.prose li { margin-bottom: .35rem; }
+.prose li::marker { color: var(--iris); }
+.prose strong { font-weight: 600; }
+
+.prose code {
+  font-size: .86em; background: var(--surface-2);
+  padding: .12em .38em; border-radius: 5px;
+}
+.prose pre {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: .95rem 1.1rem; overflow-x: auto; font-size: .85rem; line-height: 1.6;
+}
+.prose pre code { background: none; padding: 0; }
+
+.prose blockquote {
+  margin: 1.4rem 0; padding: .1rem 0 .1rem 1rem;
+  border-left: 2px solid var(--rose); color: var(--muted);
+}
+
+.prose table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-bottom: 1.3rem; }
+.prose th, .prose td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { font-family: var(--ff-display); font-weight: 600; }
+
+/* callout */
+.note {
+  margin: 1.5rem 0; padding: .9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line); border-left: 3px solid var(--iris);
+  border-radius: 0 9px 9px 0; font-size: .93rem;
+}
+.note p:last-child { margin-bottom: 0; }
+.note b { font-family: var(--ff-display); }
+
+/* placeholder for a diagram or example not yet written */
+.slot {
+  margin: 1.1rem 0 1.6rem; padding: .85rem 1rem;
+  border: 1px dashed var(--line); border-radius: 9px;
+  color: var(--muted); font-size: .9rem;
+  background: repeating-linear-gradient(0deg, transparent 0 1.55rem, var(--grid) 1.55rem 1.56rem);
+}
+
+/* prev / next */
+.pager { display: flex; gap: 1rem; justify-content: space-between; margin-top: 3.5rem; max-width: var(--measure); }
+.pager a {
+  flex: 1; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-size: .92rem;
+}
+.pager a:hover { border-color: var(--iris); text-decoration: none; }
+.pager span { display: block; font-size: .75rem; color: var(--muted); font-family: var(--ff-mono); }
+.pager .next { text-align: right; }
+
+
+/* ============================================================================
+   8. ON THIS PAGE (TOC)
+   ========================================================================== */
+
+.toc {
+  position: sticky; top: var(--header-h);
+  max-height: calc(100vh - var(--header-h)); overflow-y: auto;
+  padding: 2.4rem 0 3rem; font-size: .83rem;
+}
+.toc__h { font-family: var(--ff-display); font-weight: 600; font-size: .8rem; margin-bottom: .55rem; }
+.toc ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+.toc a {
+  display: block; padding: .25rem .7rem; color: var(--muted);
+  border-left: 2px solid transparent; margin-left: -1px;   /* sit on the rail */
+}
+.toc a:hover { color: var(--text); text-decoration: none; }
+.toc a.active { color: var(--iris); border-left-color: var(--iris); }
+.toc:empty { display: none; }          /* pages with no headings */
+
+
+/* ============================================================================
+   9. SEARCH DIALOG
+   ========================================================================== */
+
+.sd { border: 0; padding: 0; background: none; max-width: 34rem; width: calc(100% - 2rem); margin-top: 12vh; }
+.sd::backdrop { background: rgba(10, 13, 24, .5); backdrop-filter: blur(2px); }
+
+.sd__box {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
+}
+.sd input {
+  width: 100%; padding: 1rem 1.1rem;
+  border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: var(--text); font: inherit; font-size: 1rem;
+}
+.sd input:focus { outline: none; }     /* the dialog itself is the focus ring */
+.sd ul { list-style: none; margin: 0; padding: .4rem; max-height: 22rem; overflow-y: auto; }
+.sd a { display: block; padding: .5rem .7rem; border-radius: 8px; color: var(--text); font-size: .92rem; }
+.sd a:hover, .sd a:focus-visible { background: var(--iris-soft); text-decoration: none; }
+.sd a small { display: block; color: var(--muted); font-size: .75rem; font-family: var(--ff-mono); }
+.sd .empty { padding: 1.2rem; color: var(--muted); font-size: .9rem; }
+
+
+/* ============================================================================
+   10. LANDING PAGE — HERO
+   Deliberately flat: no panel, border or shadow. The page background is the
+   background, and colour appears only on the highlighted phrase and buttons.
+   ========================================================================== */
+
+.home { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 3rem; align-items: center;
+  padding: clamp(3rem, 8vw, 6rem) 0 3.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.3rem, 1.3rem + 3.4vw, 3.6rem);
+  margin: 0 0 1.1rem;
+  letter-spacing: -.03em; line-height: 1.08;
+  color: var(--text);
+}
+
+/* highlight one phrase: <em class="lit">guessing game</em> */
+.hero h1 .lit {
+  font-style: normal;
+  color: var(--iris);
+  background: linear-gradient(transparent 62%, var(--iris-soft) 62%);
+}
+
+.hero p { font-size: 1.1rem; color: var(--muted); margin: 0 0 2rem; max-width: 34rem; }
+.hero__cta { display: flex; flex-wrap: wrap; gap: .7rem; }
+
+.btn {
+  display: inline-flex; align-items: center; height: 2.6rem; padding: 0 1.15rem;
+  border-radius: 9px; border: 1px solid transparent;
+  font-family: var(--ff-display); font-size: .93rem; font-weight: 600;
+}
+.btn--solid { background: var(--iris); color: #fff; }
+.btn--solid:hover { background: color-mix(in srgb, var(--iris) 85%, black); text-decoration: none; }
+
+/* the ghost button carries the secondary accent so the two CTAs read apart */
+.btn--ghost { background: var(--surface); border-color: var(--line); color: var(--rose); }
+.btn--ghost:hover { border-color: var(--rose); background: var(--surface-2); text-decoration: none; }
+
+
+/* ============================================================================
+   11. LANDING PAGE — SCHEMATIC
+   Colour carries meaning here: edge (blue), compute (iris), cache (rose),
+   storage (pine). Add the modifier class alongside .box in the markup:
+     <rect class="box box--edge"> etc.
+   ========================================================================== */
+
+.schematic { width: 100%; height: auto; }
+
+.schematic .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.schematic .ttl { fill: var(--text);  font-family: var(--ff-display); font-size: 10.5px; font-weight: 600; }
+.schematic .lbl { fill: var(--muted); font-family: var(--ff-mono);    font-size: 9px; }
+
+.schematic .box--edge    { stroke: var(--c-apis);         fill: color-mix(in srgb, var(--c-apis) 6%, var(--surface)); }
+.schematic .box--compute { stroke: var(--iris);           fill: var(--iris-soft); }
+.schematic .box--cache   { stroke: var(--rose);           fill: color-mix(in srgb, var(--rose) 8%, var(--surface)); }
+.schematic .box--store   { stroke: var(--c-case-studies); fill: color-mix(in srgb, var(--c-case-studies) 8%, var(--surface)); }
+
+.schematic .wire   { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.schematic .packet { fill: var(--rose); }
+
+/* travelling request: a short dash chased along a very long gap.
+   The dasharray gap must exceed the path length or the dash repeats. */
+.schematic .pulse {
+  stroke: var(--iris); stroke-width: 2; fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 7 340;
+  animation: flow 4.6s linear infinite;
+}
+.schematic .pulse.p2 { stroke: var(--c-case-studies); animation-delay: .55s; }
+.schematic .pulse.p3 { stroke: var(--rose);           animation-delay: 1.1s; }
+
+@keyframes flow { from { stroke-dashoffset: 347; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .schematic .pulse { animation: none; stroke-dasharray: none; opacity: .35; }
+}
+
+
+/* ============================================================================
+   12. LANDING PAGE — SECTION CARDS
+   Each card takes its section's accent through --accent, and shows it only as
+   a 2px hairline, a dot before the title, and the page count. Surfaces and
+   body text stay neutral, which is what keeps nine hues from looking loud.
+   Requires data-section="<section id>" on each card (set in app.js).
+   ========================================================================== */
+
+.rail { display: flex; align-items: baseline; gap: 1rem; margin: 1rem 0 1.4rem; }
+.rail h2 { font-size: 1.3rem; margin: 0; color: var(--text); }
+.rail p  { margin: 0; color: var(--muted); font-size: .93rem; }
+
+/* short two-tone underline under the rail heading */
+.rail h2::after {
+  content: "";
+  display: block; width: 2.5rem; height: 2px; margin-top: .5rem;
+  background: linear-gradient(90deg, var(--iris), var(--rose));
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  --accent: var(--iris);               /* fallback if data-section is missing */
+  position: relative; display: block; overflow: hidden;
+  padding: 1.15rem 1.25rem 1.25rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  color: var(--text);
+  transition: border-color .18s ease, transform .18s ease;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+
+/* the accent hairline across the top */
+.card::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 2px;
+  background: var(--accent); opacity: .85;
+}
+
+.card h3 { margin: 0 0 .35rem; font-size: 1.02rem; }
+.card h3::before {
+  content: "";
+  display: inline-block; width: .5em; height: .5em;
+  margin-right: .55em; border-radius: 50%;
+  background: var(--accent); vertical-align: middle;
+}
+
+.card p { margin: 0 0 .8rem; font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+/* page chips */
+.card ul {
+  margin: 0; padding: 0; list-style: none;
+  display: flex; flex-wrap: wrap; gap: .3rem .45rem;
+  font-family: var(--ff-mono); font-size: .74rem; color: var(--muted);
+}
+.card li { background: var(--surface-2); padding: .1rem .45rem; border-radius: 5px; }
+
+/* page count in the corner */
+.card__n { float: right; font-family: var(--ff-mono); font-size: .78rem; color: var(--accent); }
+
+/* per-section accents */
+.card[data-section="foundations"]  { --accent: var(--c-foundations); }
+.card[data-section="components"]   { --accent: var(--c-components); }
+.card[data-section="data"]         { --accent: var(--c-data); }
+.card[data-section="apis"]         { --accent: var(--c-apis); }
+.card[data-section="patterns"]     { --accent: var(--c-patterns); }
+.card[data-section="production"]   { --accent: var(--c-production); }
+.card[data-section="security"]     { --accent: var(--c-security); }
+.card[data-section="case-studies"] { --accent: var(--c-case-studies); }
+.card[data-section="interview"]    { --accent: var(--c-interview); }
+
+
+/* ============================================================================
+   13. LANDING PAGE — STRIP AND FOOTER
+   ========================================================================== */
+
+.strip {
+  margin: 3.5rem 0 0; padding: 1.4rem 1.5rem;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.strip h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.strip p  { margin: 0; color: var(--muted); font-size: .93rem; max-width: 52ch; }
+
+.foot {
+  margin-top: 4rem; padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted); font-size: .85rem;
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: space-between;
+}
+.foot .sparkle { color: var(--rose); }
+
+
+/* ============================================================================
+   14. "COMING SOON" PLACEHOLDER
+   Used on section pages that have not been written yet.
+   ========================================================================== */
+
+.soon {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  padding: 3rem 1.5rem; margin: 2rem 0;
+  border: 1px dashed var(--line); border-radius: 12px;
+  background: repeating-linear-gradient(0deg, transparent 0 1.55rem, var(--grid) 1.55rem 1.56rem);
+  text-align: center;
+}
+.soon__svg { width: 190px; height: 46px; }
+.soon__svg .w { stroke: var(--line); stroke-width: 1.5; fill: none; }
+.soon__svg .b { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.soon__svg .p {
+  stroke: var(--iris); stroke-width: 2.5; fill: none;
+  stroke-dasharray: 6 170; animation: flow 3s linear infinite;
+}
+.soon__t { font-family: var(--ff-display); font-weight: 600; color: var(--text); }
+.soon__d { font-size: .9rem; color: var(--muted); max-width: 34ch; margin: 0; }
+
+/* animated ellipsis after "Coming soon" */
+.soon__dots::after { content: ""; animation: dots 1.6s steps(4, end) infinite; }
+@keyframes dots {
+  0%   { content: "";    }
+  25%  { content: ".";   }
+  50%  { content: "..";  }
+  75%  { content: "..."; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soon__svg .p { animation: none; stroke-dasharray: none; opacity: .4; }
+}
+
+
+/* ============================================================================
+   15. RESPONSIVE
+   ========================================================================== */
+
+/* drop the right-hand TOC first — the article keeps its width */
+@media (max-width: 1180px) {
+  .shell { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+  .toc { display: none; }
+}
+
+/* single column: sidebar becomes an overlay toggled by the menu button */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 1.25rem; }
+
+  .hdr__menu { display: grid; }
+  .search-btn { min-width: 0; flex: 1; }
+  .search-btn .k { display: none; }
+
+  .side {
+    position: fixed; inset: var(--header-h) 30% 0 0; z-index: 35;
+    background: var(--paper); border-right: 1px solid var(--line);
+    padding: 1.25rem 1rem 3rem; height: auto;
+  }
+  .side[hidden] { display: none; }
+
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.5rem; }
+  .pager { flex-direction: column; }
+}
+
+
+/* ============================================================================
+   6. SIDEBAR
+   Each section inherits its accent through --accent (matched on data-id, the
+   same ids used by the landing-page cards). Colour appears only on the dot,
+   the rail and the active row — the rest stays neutral.
+   ========================================================================== */
+
+.side {
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;         /* don't scroll the page at the ends */
+  padding: 1.25rem .6rem 3rem 0;
+  border-right: 1px solid var(--line-soft);
+
+  /* thin, self-effacing scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+
+  /* fade the content out at the top and bottom edges instead of cutting it */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.25rem,
+                                              #000 calc(100% - 2rem), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 1.25rem,
+                                              #000 calc(100% - 2rem), transparent 100%);
+}
+.side::-webkit-scrollbar { width: 8px; }
+.side::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; border: 2px solid var(--paper); }
+.side::-webkit-scrollbar-track { background: transparent; }
+
+
+/* ---- section ------------------------------------------------------------ */
+
+.side__sec { --accent: var(--iris); }
+.side__sec + .side__sec { margin-top: .15rem; }
+
+/* section accents, keyed to the ids in site.js */
+.side__sec[data-id="foundations"]  { --accent: var(--c-foundations); }
+.side__sec[data-id="components"]   { --accent: var(--c-components); }
+.side__sec[data-id="data"]         { --accent: var(--c-data); }
+.side__sec[data-id="apis"]         { --accent: var(--c-apis); }
+.side__sec[data-id="patterns"]     { --accent: var(--c-patterns); }
+.side__sec[data-id="production"]   { --accent: var(--c-production); }
+.side__sec[data-id="security"]     { --accent: var(--c-security); }
+.side__sec[data-id="case-studies"] { --accent: var(--c-case-studies); }
+.side__sec[data-id="interview"]    { --accent: var(--c-interview); }
+
+
+/* ---- section header ----------------------------------------------------- */
+
+.side__toggle {
+  /* sticks under the page header while you scroll a long open section */
+  position: sticky; top: 0; z-index: 2;
+
+  width: 100%;
+  display: flex; align-items: center; gap: .5rem;
+  padding: .45rem .55rem; border: 0; border-radius: 8px;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--ff-display); font-size: .875rem; font-weight: 600;
+  letter-spacing: -.01em;
+  cursor: pointer; text-align: left;
+  transition: background-color .15s ease, color .15s ease;
+}
+.side__toggle:hover { background: var(--surface-2); }
+
+/* accent dot — fills in when the section is open */
+.side__toggle::before {
+  content: "";
+  width: .42rem; height: .42rem; flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  transition: background-color .18s ease;
+}
+.side__sec[data-open="true"] > .side__toggle::before { background: var(--accent); }
+
+/* the section containing the current page */
+.side__sec:has([aria-current="page"]) > .side__toggle { color: var(--accent); }
+
+.side__toggle > span { flex: 1; min-width: 0; }
+
+.side__chev {
+  width: .7rem; height: .7rem; flex: none;
+  color: var(--muted);
+  transition: transform .2s cubic-bezier(.4, 0, .2, 1);
+}
+.side__sec[data-open="true"] .side__chev { transform: rotate(90deg); }
+
+/* optional page count — add <em class="side__n">8</em> in the toggle (see note) */
+.side__n {
+  font-style: normal;
+  font-family: var(--ff-mono); font-size: .68rem; font-weight: 400;
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: .05rem .38rem; border-radius: 5px;
+  transition: color .15s ease, background-color .15s ease;
+}
+.side__toggle:hover .side__n,
+.side__sec[data-open="true"] .side__n {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+
+/* ---- page list ---------------------------------------------------------- */
+
+/* animated collapse: grid-template-rows can transition, display can't */
+.side__list {
+  display: grid;
+  grid-template-rows: 1fr;
+  list-style: none;
+  margin: .15rem 0 .4rem 1.02rem;
+  padding: 0 0 0 .6rem;
+  border-left: 1px solid var(--line);
+  transition: grid-template-rows .22s ease, opacity .18s ease,
+              margin .22s ease, border-color .18s ease;
+}
+.side__sec[data-open="false"] > .side__list {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0; margin-bottom: 0;
+  border-color: transparent;
+  pointer-events: none;
+}
+/* the grid trick needs the overflow clipped on the row wrapper */
+.side__list > li { overflow: hidden; min-height: 0; }
+
+/* the rail picks up the accent while the section is open */
+.side__sec[data-open="true"] > .side__list { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+
+.side__list a {
+  position: relative; display: block;
+  padding: .32rem .55rem; border-radius: 6px;
+  color: var(--muted); font-size: .855rem; line-height: 1.45;
+  transition: color .14s ease, background-color .14s ease;
+}
+.side__list a:hover { color: var(--text); background: var(--surface-2); text-decoration: none; }
+
+/* current page: tinted row plus a marker sitting on the rail */
+.side__list a[aria-current="page"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-weight: 600;
+}
+.side__list a[aria-current="page"]::before {
+  content: "";
+  position: absolute; left: calc(-.6rem - 1px); top: .35rem; bottom: .35rem;
+  width: 2px; border-radius: 2px;
+  background: var(--accent);
+}
+
+
+/* ---- mobile overlay ----------------------------------------------------- */
+/* (the layout switch itself stays in §15; this is the panel treatment) */
+
+@media (max-width: 900px) {
+  .side {
+    inset: var(--header-h) 25% 0 0;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 1rem .75rem 3rem;
+    -webkit-mask-image: none; mask-image: none;   /* no fade in the overlay */
+    animation: side-in .2s ease;
+  }
+  .side::-webkit-scrollbar-thumb { border-color: var(--surface); }
+  .side__toggle { background: var(--surface); }
+}
+
+@keyframes side-in { from { transform: translateX(-.75rem); opacity: 0; } }
+
+
+
+/* For the page list */
+[data-pages] a {
+  color: var(--page-color);
+}
+
+[data-pages] ul a {
+  color: var(--page-color);
+}
+
+[data-pages] li::marker {
+  color: var(--page-color);
+}

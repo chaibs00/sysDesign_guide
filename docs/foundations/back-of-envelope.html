@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back-of-the-envelope estimation — SysDesign_guide</title>
+<meta name="description" content="How to size a system in three minutes of arithmetic, and what the numbers tell you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Guide sections"></nav>
+  <main class="main">
+    <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
+    <article class="prose">
+<h1>Back-of-the-envelope estimation</h1>
+<p class="lede">Rough numbers, fast, so you know whether you need one machine or a thousand. Precision is not the point — the order of magnitude is.</p>
+
+<p>Estimation exists to answer one question early: <em>is this a big system?</em> If your calculation lands on 50 requests per second and 200 GB of data, you are done designing — it is one server and a database, and everything else you add is theatre. If it lands on 500,000 writes per second and 20 PB, the whole conversation changes.</p>
+
+<h2 id="the-numbers-to-memorise">The numbers to memorise</h2>
+<ul>
+  <li><strong>Seconds in a day:</strong> 86,400 — round it to 100,000. A million events a day is roughly 12 per second.</li>
+  <li><strong>Powers of two:</strong> 2<sup>10</sup> is a thousand, 2<sup>20</sup> a million, 2<sup>30</sup> a billion, 2<sup>40</sup> a trillion.</li>
+  <li><strong>Typical sizes:</strong> a UUID is 16 bytes, a timestamp 8, a short text row 100 bytes to 1 KB, a photo 200 KB to 2 MB, a minute of video around 50 MB.</li>
+  <li><strong>One machine:</strong> assume roughly 10k requests per second for something simple, a few thousand for something that touches disk.</li>
+</ul>
+
+<h2 id="the-four-step-recipe">The four-step recipe</h2>
+<p>Do these in order, out loud, and write each result on the board.</p>
+<ol>
+  <li><strong>Users to requests.</strong> Start from daily active users and an action rate. 10M DAU × 10 actions a day = 100M actions/day ÷ 100k seconds ≈ <strong>1,000 requests per second</strong> average.</li>
+  <li><strong>Average to peak.</strong> Traffic is not flat. Multiply by 2–5 for a daily peak, more for event-driven spikes. 1k RPS average ≈ <strong>3k RPS peak</strong>.</li>
+  <li><strong>Split reads and writes.</strong> Guess a ratio and say it. 100:1 reads means 30 writes per second and 3,000 reads per second — two completely different engineering problems.</li>
+  <li><strong>Storage per year.</strong> Writes per second × bytes per write × 31.5M seconds a year. 30 writes/s × 1 KB ≈ 30 KB/s ≈ <strong>~1 TB per year</strong>, before replication.</li>
+</ol>
+
+<div class="note"><p><b>Multiply storage by 3 to 5.</b> Replication, indexes, and backups dominate. A "1 TB" dataset is usually 3–5 TB of disk you have to pay for.</p></div>
+
+<h2 id="a-worked-example">A worked example</h2>
+<p>Design a photo-sharing service. 100M DAU, each uploads 0.2 photos and views 50 per day, photos average 500 KB.</p>
+<pre><code>writes  100M × 0.2   = 20M/day    ÷ 100k s  ≈ 200 uploads/s   (peak ~600/s)
+reads   100M × 50    = 5B/day     ÷ 100k s  ≈ 50,000 views/s  (peak ~150k/s)
+ratio   250:1 reads
+storage 20M × 500 KB = 10 TB/day  → 3.6 PB/year raw
+        × 3 replicas              → ~11 PB/year
+bandwidth out
+        50k/s × 500 KB           ≈ 25 GB/s</code></pre>
+<p>Now read what the numbers are telling you. 25 GB/s of egress is the headline — that is a CDN problem, not a database problem. 600 writes/s is unremarkable and one well-chosen database handles it. Petabytes a year means photos live in object storage, never in the database, which only keeps metadata.</p>
+<p>You have made three architectural decisions and you have not drawn a single box yet. That is what estimation is for.</p>
+
+<h2 id="what-to-do-when-youre-stuck">What to do when you are stuck</h2>
+<p>State an assumption and move on. "I will assume 10% of users post daily — tell me if that is off." Interviewers rarely care about the number. They care that you reached for arithmetic instead of vibes, and that the design you drew afterwards matches the number you wrote down.</p>
+    </article>
+    <nav data-pager aria-label="Previous and next page"></nav>
+  </main>
+  <aside class="toc"></aside>
+</div>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

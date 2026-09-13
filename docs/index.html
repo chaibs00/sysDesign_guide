@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysDesign guide</title>
+<meta name="description" content="A working guide to system design: foundations, building blocks, data, scale, case studies and an interview playbook.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<main class="home">
+
+  <section class="hero">
+    <div>
+      <h1 style="color: var(--iris);">Making system design less of a <em class="lit color: var(--rose); ">guessing game</em>.</h1>
+      <p>Scattered notes, finally in one place. A practical guide to system design, from the fundamentals to real-world systems. Learn what each building block does, when to use it, and what trade-offs it brings.</p>
+      <div class="hero__cta">
+        <a class="btn btn--solid" href="foundations/what-is-system-design.html">Start with the foundations</a>
+        <a class="btn btn--ghost" href="case-studies/url-shortener.html">Explore a case study</a>
+      </div>
+    </div>
+
+
+
+    <!-- Animation Diagram -->
+    <svg class="schematic" viewBox="0 0 440 280" role="img" aria-label="A request travelling from a client through a gateway and a service to a cache and a database.">
+      <!-- wires -->
+      <path class="wire" d="M94 140 H300 C325 140 320 80 344 80"/>
+      <path class="wire" d="M94 140 H300 C325 140 320 200 344 200"/>
+      <path class="pulse"    d="M94 140 H300 C325 140 320 80 344 80"/>
+      <path class="pulse p2" d="M94 140 H300 C325 140 320 200 344 200"/>
+      <path class="pulse p3" d="M94 140 H300 C325 140 320 80 344 80"/>
+
+      <!-- nodes -->
+      <g>
+        <rect class="box" x="8"   y="122" width="86" height="36" rx="8"/>
+        <text class="ttl" x="51"  y="138" text-anchor="middle">Client</text>
+        <text class="lbl" x="51"  y="150" text-anchor="middle">1 request</text>
+      </g>
+      <g>
+        <rect class="box" x="120" y="122" width="86" height="36" rx="8"/>
+        <text class="ttl" x="163" y="138" text-anchor="middle">Gateway</text>
+        <text class="lbl" x="163" y="150" text-anchor="middle">auth, limits</text>
+      </g>
+      <g>
+        <rect class="box" x="232" y="122" width="86" height="36" rx="8"/>
+        <text class="ttl" x="275" y="138" text-anchor="middle">Service</text>
+        <text class="lbl" x="275" y="150" text-anchor="middle">stateless x N</text>
+      </g>
+      <g>
+        <rect class="box" x="344" y="62"  width="86" height="36" rx="8"/>
+        <text class="ttl" x="387" y="78"  text-anchor="middle">Cache</text>
+        <text class="lbl" x="387" y="90"  text-anchor="middle">~1 ms</text>
+      </g>
+      <g>
+        <rect class="box" x="344" y="182" width="86" height="36" rx="8"/>
+        <text class="ttl" x="387" y="198" text-anchor="middle">Database</text>
+        <text class="lbl" x="387" y="210" text-anchor="middle">~10 ms</text>
+      </g>
+      <circle class="packet" cx="51" cy="170" r="0"/>
+    </svg>
+
+
+
+  </section>
+
+
+
+  <!-- The 7 Sections -->
+  <div class="rail">
+    <h2>Seven sections</h2>
+  </div>
+  <div data-cards></div>
+
+
+
+  <footer class="foot">
+    <span>&copy; CBS 2026 &middot; All rights reserved.</span>
+    <span>Built with passion &amp; magic <span class="sparkle">&#10024;</span></span>
+  </footer>
+</main>
+
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

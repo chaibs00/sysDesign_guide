@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL shortener — SysDesign_guide</title>
+<meta name="description" content="A worked URL shortener design: estimation, key generation strategies, and the read path.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Guide sections"></nav>
+  <main class="main">
+    <p class="crumb"><a href="../index.html">home</a> / Case studies</p>
+    <article class="prose">
+<h1>Designing a URL shortener</h1>
+<p class="lede">The smallest system that still contains every interesting problem: ID generation, a read-heavy hot path, and a cache you have to reason about.</p>
+
+<h2 id="requirements">Requirements</h2>
+<p><strong>Functional.</strong> Submit a long URL and get a short one back. Visiting the short one redirects. Optionally: custom aliases, expiry, and click counts.</p>
+<p><strong>Non-functional.</strong> Redirects must be fast — this sits in front of someone else's page load, so target under 50 ms at p99. Redirects must be highly available; creation can tolerate a bit of downtime. Links are effectively permanent, so nothing can ever be silently reused.</p>
+
+<h2 id="scale-estimates">Scale estimates</h2>
+<pre><code>writes   100M new links/day  ÷ 100k s  ≈ 1,000/s   (peak ~3,000/s)
+reads    100:1 ratio                   ≈ 100,000/s (peak ~300,000/s)
+storage  500 bytes/row × 100M/day      ≈ 50 GB/day → ~18 TB/year
+keyspace 62^7 ≈ 3.5 trillion  (7 chars of [a-zA-Z0-9] is plenty)</code></pre>
+<p>Two things fall out of this immediately. It is overwhelmingly a read system, so the redirect path gets a cache and the write path does not matter much. And 18 TB a year means the storage plan needs to survive growth, so the key design has to support partitioning from day one.</p>
+
+<h2 id="api-sketch">API sketch</h2>
+<pre><code>POST /links          {url, alias?, expires_at?}  → 201 {short_url}
+GET  /{code}                                     → 302 Location: &lt;long url&gt;
+GET  /links/{code}/stats                         → 200 {clicks, created_at}</code></pre>
+<p>Use <strong>302</strong>, not 301. A permanent redirect gets cached by the browser forever, which is faster but destroys your click analytics and removes your ability to ever change or disable a link.</p>
+
+<h2 id="data-model">Data model</h2>
+<pre><code>links
+  code        varchar(7)  PRIMARY KEY
+  long_url    text
+  user_id     bigint
+  created_at  timestamp
+  expires_at  timestamp NULL</code></pre>
+<p>There are no joins and every read is a lookup by primary key. That is a key-value workload, so partition by <code>code</code> and either a sharded relational store or a wide-column store like Cassandra works. Click events are a separate, append-only stream — never increment a counter inside the redirect path.</p>
+
+<h2 id="high-level-design">High-level design</h2>
+<p>The generation strategy is the real design decision.</p>
+<ul>
+  <li><strong>Hash the URL</strong> (MD5, take 7 chars, base62). Deterministic, but collisions need a retry loop and identical URLs from different users collapse into one link, which breaks per-user analytics.</li>
+  <li><strong>Random 7 characters</strong> with a uniqueness check. Simple and unguessable, but each write needs a read to confirm the key is free, and collisions rise as the space fills.</li>
+  <li><strong>Counter, base62-encoded.</strong> No collisions ever, no read on write. But a global counter is a single point of contention, and sequential IDs are enumerable — anyone can walk your entire link set.</li>
+</ul>
+<p>The usual answer is a counter with the contention removed: each application server claims a block of a million IDs from a coordination service (a ZooKeeper or etcd counter, or a database sequence), hands them out from memory, and claims another block when it runs out. One coordination call per million links. Scramble the counter before encoding if enumeration matters.</p>
+
+<h2 id="deep-dive-the-hard-part">Deep dive: the read path</h2>
+<p>300,000 redirects per second is the whole system. It works because the access pattern is extremely skewed — a tiny fraction of links get nearly all the traffic, and new links are hot immediately and then cool off.</p>
+<ul>
+  <li>Put a distributed cache in front of the database, keyed by code, holding the long URL. With realistic skew a cache holding a few percent of links absorbs well over 90% of reads.</li>
+  <li>Entries are immutable once written, which removes the hardest cache problem entirely: a code never changes meaning, so there is nothing to invalidate. Only deletions and expiry need a purge.</li>
+  <li>Put a CDN or edge layer in front for geography — most of the latency at p99 is distance, not lookup time.</li>
+  <li>Fire click events asynchronously onto a queue and aggregate them offline. The redirect returns without waiting for analytics.</li>
+</ul>
+
+<h2 id="bottlenecks-and-what-breaks-first">Bottlenecks and what breaks first</h2>
+<ul>
+  <li><strong>Cache miss storm.</strong> A cold cache after a restart sends 300k RPS at the database. Warm it from the write path, and shed load rather than letting the database fall over.</li>
+  <li><strong>One viral link.</strong> A single key can exceed one cache node's capacity. Replicate hot keys across nodes, or keep a small local cache in each application instance.</li>
+  <li><strong>Abuse.</strong> Shorteners are used to hide malicious destinations. Rate limit creation per account, and check destinations against a safe-browsing list.</li>
+  <li><strong>Expiry.</strong> Deleting billions of rows is a background job, not a cron that scans the table. Partition by creation date and drop whole partitions.</li>
+</ul>
+
+<div class="note"><p><b>If you only say one thing.</b> Redirects are immutable key-value reads, so the design is a cache in front of a partitioned key-value store, and the only genuinely hard problem is generating keys without a global bottleneck.</p></div>
+    </article>
+    <nav data-pager aria-label="Previous and next page"></nav>
+  </main>
+  <aside class="toc"></aside>
+</div>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

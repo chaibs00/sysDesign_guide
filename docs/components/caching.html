@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching — SysDesign_guide</title>
+<meta name="description" content="Where caches live, read and write strategies, eviction, and the three classic cache failures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Guide sections"></nav>
+  <main class="main">
+    <p class="crumb"><a href="../index.html">home</a> / Building blocks</p>
+    <article class="prose">
+<h1>Caching</h1>
+<p class="lede">The cheapest way to make a system faster, and the most reliable way to make it subtly wrong.</p>
+
+<p>A cache is a small, fast copy of data that lives closer to whoever is asking for it. You add one when reads dominate writes, the same items get requested repeatedly, and slightly stale answers are acceptable. If any of those three is untrue, a cache is a liability.</p>
+
+<h2 id="where-caches-live">Where caches live</h2>
+<table>
+  <tr><th>Layer</th><th>Holds</th><th>Watch out for</th></tr>
+  <tr><td>Browser / client</td><td>Assets, API responses</td><td>You cannot invalidate it. Version your URLs.</td></tr>
+  <tr><td>CDN</td><td>Static files, cacheable GETs</td><td>Purges are slow and eventually consistent.</td></tr>
+  <tr><td>Application memory</td><td>Hot config, small lookups</td><td>Every instance has a different copy.</td></tr>
+  <tr><td>Distributed cache (Redis, Memcached)</td><td>Sessions, query results, counters</td><td>A network hop, and a new thing that can go down.</td></tr>
+  <tr><td>Database buffer pool</td><td>Recently read pages</td><td>Already there. Do not reinvent it.</td></tr>
+</table>
+
+<h2 id="read-strategies">Read strategies</h2>
+<p><strong>Cache-aside</strong> is the default. The application checks the cache, and on a miss reads the database and writes the result back. Simple, and the cache going down only costs you latency. The cost is that every miss is two round trips, and a burst of misses on the same key stampedes the database.</p>
+<p><strong>Read-through</strong> puts the cache in front of the database so the application only ever talks to the cache. Cleaner code, but the cache is now on the critical path — if it is down, you are down.</p>
+
+<h2 id="write-strategies">Write strategies</h2>
+<ul>
+  <li><strong>Write-through:</strong> write cache and database together. Cache is never stale; writes are slower.</li>
+  <li><strong>Write-back:</strong> write the cache, flush to the database later. Fast writes, and you lose data if the cache dies.</li>
+  <li><strong>Write-around:</strong> write only the database and let the cache fill on read. Avoids polluting the cache with data nobody reads, at the cost of a guaranteed miss on the first read.</li>
+</ul>
+<p>Most real systems use cache-aside reads with write-around or explicit invalidation, and accept a short window of staleness.</p>
+
+<h2 id="eviction-and-ttl">Eviction and TTL</h2>
+<p>Memory is finite, so something has to go. <strong>LRU</strong> is the sane default. <strong>LFU</strong> is better when a small set of items is permanently hot. <strong>TTL</strong> is your safety net: it bounds how wrong the cache can be, even when invalidation logic has a bug. Set a TTL on everything, even entries you also invalidate explicitly.</p>
+
+<h2 id="the-three-classic-failures">The three classic failures</h2>
+<p><strong>Stampede (thundering herd).</strong> A popular key expires and a thousand concurrent requests all miss and all hit the database at once. Fix with a short lock so one request refills while others wait or serve stale, or by refreshing hot keys just before expiry.</p>
+<p><strong>Penetration.</strong> Requests for keys that do not exist anywhere always miss, so the cache gives no protection — a cheap way to attack you. Cache the negative result with a short TTL, or put a Bloom filter in front.</p>
+<p><strong>Avalanche.</strong> A large batch of keys was written at the same time and now expires at the same time. Add jitter to every TTL.</p>
+
+<div class="note"><p><b>The two hard problems.</b> Cache invalidation is hard because the cache has no idea the source changed. Either the writer tells it (explicit invalidation, which you will forget somewhere), or you accept a TTL's worth of staleness. Pick deliberately, per data type — never globally.</p></div>
+
+<h2 id="what-not-to-cache">What not to cache</h2>
+<p>Anything where being wrong costs money or trust: account balances, inventory at checkout, permission checks, anything a user just edited and expects to see. Cache the expensive read path around them instead — the product page, not the stock count on the buy button.</p>
+
+<h2 id="in-an-interview">In an interview</h2>
+<p>Say the read-to-write ratio first, then propose the cache, then name your invalidation strategy and your staleness budget without being asked. "Cache the timeline for 30 seconds, invalidate on new post, accept that a follower count can lag" is the answer they are listening for.</p>
+    </article>
+    <nav data-pager aria-label="Previous and next page"></nav>
+  </main>
+  <aside class="toc"></aside>
+</div>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
