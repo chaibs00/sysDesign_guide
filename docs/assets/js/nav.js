@@ -13,13 +13,14 @@ window.SITE = {
       blurb: "The core concepts and mental models you need before designing a system.",
       pages: [
         ["index.html", "Overview"],
-        ["intro.html", "System Design ?"],
-        ["comp-arch.html", "Computer Architecture"],
+        ["intro.html", "What Is System Design"],
+        ["computer-architecture.html", "How a Computer Works"],
+        ["distributed.html", "Scaling From One Server"],
+        ["estimation.html", "Estimating Scale"],
+        ["availability.html", "Availability"],
         ["cap.html", "CAP Theorem"],
-        ["estimation.html", "Back-of-the-Envelope Estimation"],
-        ["consistency.html", "Consistency Models"],
-        ["distributed.html", "From One Server to Distributed Systems"],
-        ["tradeoffs.html", "Design Trade-offs"]
+        ["consistency.html", "Consistency"],
+        ["tradeoffs.html", "Trade-offs"]
       ],
       color: "var(--c-foundations)"
     },

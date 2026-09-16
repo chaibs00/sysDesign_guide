@@ -20,27 +20,21 @@
 
 <h1 style="color: var(--c-foundations);">Computer Architecture</h1>
 
-<p class="lede">How the different parts of a computer work together to execute our code.</p>
+<p class="lede">How the different parts of a computer work together to execute our code ?</p>
+
+<p>A computer has several components, and each one has a different role. The main difference between them is how <b>fast</b> they are, how much data they can <b>store</b>, and how much they <b>cost</b>.</p>
 
 <div class="note">
-  <p><b>A recap, not system design.</b> None of this page is system design on its
-  own. But almost every decision later in the guide is really a decision about
-  this machine — caching exists because RAM is faster than disk, replication
-  exists because a machine can lose power, latency budgets exist because
-  reading from a disk costs a million times more than reading a register.
-  It is worth knowing how one computer runs code before designing a hundred of
-  them working together.</p>
+  <p><b>A quick recap.</b> This is not system design yet. We are just looking at
+  how one computer works, because these basics will come up again when we design
+  systems with many computers.</p>
 </div>
-
-<p>A computer works as a layered system, each layer optimised for a different
-job. Everything below is a trade between <strong>speed</strong>,
-<strong>size</strong> and <strong>cost</strong>.</p>
 
 
 <!-- ===================================================================== -->
 <h2 id="bits">Bits and bytes</h2>
 
-<p>Computers understand only binary — zero and one — represented as bits.</p>
+<p>Computers store and process data using <b>bits</b>, which can be either <b>0</b> or <b>1</b>.</p>
 
 <ol class="units">
   <li><b>bit</b><span>0 or 1</span></li>
@@ -51,18 +45,31 @@ job. Everything below is a trade between <strong>speed</strong>,
   <li><b>TB</b><span>1024 GB</span></li>
 </ol>
 
-<p>A bit is the smallest unit of data in computing. A byte is eight bits, which
-is enough to represent a single character such as <code>A</code> or
-<code>1</code>. Everything after that is the same number, ×1024, again and
-again.</p>
+<ul class="ticks">
+  <li>A bit is the smallest unit of data.</li>
+  <li>A byte is made of 8 bits (enough to store a single character like <code>A</code> or <code>1</code>).</li>
+  <li>Larger units such as KB, MB, GB and TB are used to measure memory and storage</li>
+</ul>
+
+
+
 
 
 <!-- ===================================================================== -->
 <h2 id="hierarchy">The memory hierarchy</h2>
 
-<p>The closer a layer sits to the CPU, the faster it is — and the smaller and
-more expensive it gets. When the CPU needs data it looks down the ladder until
-it finds it.</p>
+<p>A computer uses different types of memory. They differ in <b>speed</b>, <b>size</b> and <b>usage</b>.</p>
+
+<ul class="ticks">
+  <li><b>Cache</b> — very fast, small memory used to keep frequently needed data close to the CPU.</li>
+  <li><b>RAM</b> — the computer's working memory. It holds programs and data while they are running.</li>
+  <li><b>Storage</b> — persistent memory that keeps programs and files even when the computer is turned off.</li>
+</ul>
+
+<div class="note">
+  <p><b></b>Cache and RAM are <b>temporary</b> (<b>volatile</b>) memory. Storage is <b>permanent</b> (<b>non-volatile</b>) memory.</p>
+</div>
+
 
 <figure class="fig">
   <svg class="mem" viewBox="0 0 700 340" role="img"
@@ -111,25 +118,29 @@ it finds it.</p>
       <text class="dt" x="370" y="294">non-volatile · 256 GB – 2 TB</text>
     </g>
   </svg>
-  <figcaption>The CPU checks L1, then L2, then L3, then RAM — and only reaches
-  the disk if it has to.</figcaption>
+  <figcaption>
+    L1, L2 and L3 are different levels of CPU cache. L1 is the smallest and
+    fastest, while L3 is larger and slower.
+  </figcaption>
 </figure>
+
+
+
+
 
 
 <!-- ===================================================================== -->
 <h2 id="disk">Disk storage</h2>
 
 <p>The disk holds the primary data: the operating system, applications and all
-user files. It is <strong>non-volatile</strong> — it keeps its contents without
-power, so turning the machine off or restarting it does not lose anything.</p>
+user files. It has two main types.</p>
 
-<p>Sizes typically run from a few hundred GB to several terabytes.</p>
 
-<ul class="pills pills--sm">
-  <li>256 GB</li><li>512 GB</li><li>1 TB</li><li>2 TB</li>
+<ul class="ticks">
+  <li><b>SSD</b> — faster and more expensive.</li>
+  <li><b>HDD</b> — slower but cheaper for large amounts of data.</li>
 </ul>
 
-<p>SSDs cost more than HDDs, and they earn it in retrieval speed:</p>
 
 <ul class="speeds">
   <li>
@@ -150,68 +161,81 @@ power, so turning the machine off or restarting it does not lose anything.</p>
 </ul>
 
 
+
+
+
+
+
+
+
+
+
+
+
 <!-- ===================================================================== -->
 <h2 id="ram">RAM</h2>
 
-<p>Random access memory is the active data holder. It keeps the data structures,
-variables and application data currently in use. When a program runs, its
-variables, intermediate computations and runtime stack live in RAM, because RAM
-allows quick read and write access.</p>
+<p>RAM is the computer's main <strong>volatile (active) memory</strong>. It holds the programs and data that are currently being used. Because RAM is fast, the CPU can access this data much more quickly than data stored on disk.</p>
 
 <div class="split">
   <section class="split__card" data-kind="hld">
-    <h3>Disk — non-volatile</h3>
-    <p class="split__q">Keeps its data without power.</p>
+    <h3>Storage — non-volatile</h3>
+    <p class="split__q">Keeps data without power.</p>
     <ul>
-      <li>survives shutdown and restart</li>
-      <li>OS, applications, user files</li>
-      <li>hundreds of GB to terabytes</li>
-      <li>slowest layer of the four</li>
+      <li>OS, applications and files</li>
+      <li>keeps data after shutdown</li>
+      <li>larger capacity</li>
+      <li>slower than RAM</li>
     </ul>
   </section>
 
   <section class="split__card" data-kind="lld">
     <h3>RAM — volatile</h3>
-    <p class="split__q">Needs power to retain its content.</p>
+    <p class="split__q">Needs power to keep its data.</p>
     <ul>
-      <li>may not survive a restart</li>
-      <li>variables, runtime stack, live data</li>
-      <li>4 GB to 64 GB</li>
-      <li>faster than any SSD</li>
+      <li>holds running programs and active data</li>
+      <li>data is lost when power is removed</li>
+      <li>smaller capacity</li>
+      <li>faster than storage</li>
     </ul>
   </section>
 </div>
 
 <div class="note">
-  <p><b>Why this matters later.</b> Every in-memory cache, session store and
-  queue you will meet in this guide is trading durability for speed. That trade
-  is exactly the volatile / non-volatile line above.</p>
+  <p><b>The key difference:</b> RAM is fast but temporary, while storage is
+  slower but persistent.</p>
 </div>
+
 
 
 <!-- ===================================================================== -->
 <h2 id="cache">Cache</h2>
 
-<p>Sometimes even RAM is not fast enough. Cache is much smaller — measured in
-MB — but access times are faster still, a few nanoseconds for L1.</p>
+<p>Cache is a small and very fast type of memory located close to the CPU. It
+keeps data that the CPU is likely to need again, so it does not always have to
+access RAM.</p>
 
-<p>The CPU first checks L1. If the data is not there it checks L2, then L3, then
-finally RAM. The purpose of a cache is to reduce the average time to access
-data, which is why frequently used data is kept there.</p>
+<p>Modern CPUs have several cache levels: <strong>L1</strong>, <strong>L2</strong>
+and <strong>L3</strong>. L1 is the smallest and fastest, while L3 is larger and
+slower.</p>
 
-<div class="eg">
-  <span class="eg__tag">the same idea, one level up</span>
-  <p>A web service putting hot rows in Redis instead of hitting Postgres every
-  time is doing what L1 does for the CPU — keeping what gets asked for most
-  somewhere closer and faster.</p>
+<div class="note">
+  <p><b>The idea:</b> Keep frequently used data closer to the CPU so it can be
+  accessed faster.</p>
 </div>
+
+
+
+
+
+
 
 
 <!-- ===================================================================== -->
 <h2 id="cpu">CPU</h2>
 
-<p>The CPU is the brain of the computer. It fetches, decodes and executes
-instructions, and it can read from and write to cache, RAM and disk.</p>
+<p>The CPU is responsible for executing instructions and performing
+calculations. It works mainly with data from the cache and RAM.</p>
 
 <figure class="fig">
   <svg class="cycle" viewBox="0 0 620 150" role="img"
@@ -233,89 +257,36 @@ instructions, and it can read from and write to cache, RAM and disk.</p>
     <g class="st">
       <rect class="r" x="228" y="22" width="164" height="66" rx="10"/>
       <text class="nm" x="310" y="50">Decode</text>
-      <text class="dt" x="310" y="68">work out what it means</text>
+      <text class="dt" x="310" y="68">understand the instruction</text>
     </g>
     <g class="st">
       <rect class="r" x="424" y="22" width="161" height="66" rx="10"/>
       <text class="nm" x="505" y="50">Execute</text>
-      <text class="dt" x="505" y="68">do it</text>
+      <text class="dt" x="505" y="68">perform the operation</text>
     </g>
   </svg>
-  <figcaption>Billions of times a second, for as long as the machine is on.</figcaption>
+  <figcaption>The CPU repeats this cycle continuously while running a program.</figcaption>
 </figure>
 
-<p>But the CPU cannot run our code directly. Code written in a high-level
-language — Java, C++, Python — has to be translated into machine code first. A
-compiler performs that translation; once compiled, the CPU can execute it.</p>
+<p>Programs are written in languages such as Python, Java or C++. Before the
+CPU can execute them, the code must be translated into machine instructions.
+This translation is done by a <b>compiler</b>.</p>
 
-<p class="flow">your code <span>→</span> compiler <span>→</span> machine code <span>→</span> CPU executes</p>
+<p class="flow">your code <span>→</span> compiler <span>→</span> machine instructions <span>→</span> CPU executes</p>
+
 
 
 <!-- ===================================================================== -->
 <h2 id="motherboard">The motherboard</h2>
 
-<p>The motherboard — or mainboard — is the component that connects everything.
-It provides the pathways that let data flow between the CPU, cache, RAM and
-disk. On its own it computes nothing; without it, none of the others can reach
-each other.</p>
+<p>The motherboard connects the main components of a computer, such as the CPU,
+RAM and storage. It allows these components to communicate and work together.</p>
 
 <div class="eg">
   <span class="eg__tag">the same idea, one level up</span>
-  <p>In a distributed system the network plays the motherboard's part — and it
-  is just as easy to forget until it becomes the bottleneck.</p>
+  <p>In a distributed system, the network plays a similar role. It connects the
+  different machines so they can communicate with each other.</p>
 </div>
-
-
-<!-- ===================================================================== -->
-<h2 id="recap">Recap</h2>
-
-<table class="spec">
-  <thead>
-    <tr>
-      <th scope="col">Layer</th>
-      <th scope="col">Holds</th>
-      <th scope="col">Size</th>
-      <th scope="col">Speed</th>
-      <th scope="col">Survives power loss</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Cache</th>
-      <td>frequently used data</td>
-      <td>a few MB</td>
-      <td>a few ns</td>
-      <td><span class="no">no</span></td>
-    </tr>
-    <tr>
-      <th scope="row">RAM</th>
-      <td>variables, runtime stack, live data</td>
-      <td>4 – 64 GB</td>
-      <td>&gt; 5000 MB/s</td>
-      <td><span class="no">no</span></td>
-    </tr>
-    <tr>
-      <th scope="row">SSD</th>
-      <td>OS, applications, files</td>
-      <td>256 GB – 2 TB</td>
-      <td>500 – 3500 MB/s</td>
-      <td><span class="yes">yes</span></td>
-    </tr>
-    <tr>
-      <th scope="row">HDD</th>
-      <td>OS, applications, files</td>
-      <td>up to several TB</td>
-      <td>80 – 160 MB/s</td>
-      <td><span class="yes">yes</span></td>
-    </tr>
-  </tbody>
-</table>
-
-<blockquote>
-  Every layer exists because the one below it was too slow, and every layer is
-  small because being fast is expensive. That sentence describes a CPU and a
-  distributed system equally well.
-</blockquote>
 
     </article>
 
