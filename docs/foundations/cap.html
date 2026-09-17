@@ -18,74 +18,72 @@
     <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
     <article class="prose">
 
-<h1 style="color: var(--c-foundations);">CAP Theorem and PACELC</h1>
+      <h1 style="color: var(--c-foundations);">CAP Theorem and PACELC</h1>
 
-<p class="lede">The design requirements every distributed system is measured
-against — and the trade you cannot avoid making.</p>
+        <p class="lede">Two simple models for understanding the trade-offs between
+        consistency, availability, and performance.</p>
 
-<div class="note">
-  <p><b>Why this comes early.</b> Code can be refactored in an afternoon. An
-  architecture cannot. Getting these requirements wrong does not produce a bug
-  you fix later — it produces a system you rebuild. Everything on this page is
-  a decision made before the first line is written.</p>
-</div>
+        <div class="note">
+          <p><b>Why this matters.</b> These models help us understand why some system
+          properties cannot always be maximized at the same time.</p>
+        </div>
 
 
-<!-- ===================================================================== -->
-<h2 id="heart">The heart of system design</h2>
-
-<p>System design is not really about writing code. It is about architecting how
-data <strong>moves</strong>, how it is <strong>stored</strong>, and how it is
-<strong>transformed</strong>.</p>
-
-<div class="trio">
-  <section class="trio__card" data-kind="move">
-    <h3>Moving data</h3>
-    <p>Data flows from one part of the system to another — a user request, an
-    API call, a service talking to a service.</p>
-    <div class="eg">
-      <span class="eg__tag">Amazon</span>
-      <p>A product search goes front-end → back-end → several databases, and
-      comes back in milliseconds. Fast and secure, both.</p>
-    </div>
-  </section>
-
-  <section class="trio__card" data-kind="store">
-    <h3>Storing data</h3>
-    <p>Not just SQL vs NoSQL. Access patterns, indexing strategy, backup and
-    redundancy.</p>
-    <div class="eg">
-      <span class="eg__tag">Instagram</span>
-      <p>Profiles in SQL for quick lookup, images in object storage like S3.
-      Indexes on username and timestamp keep search fast.</p>
-    </div>
-  </section>
-
-  <section class="trio__card" data-kind="transform">
-    <h3>Transforming data</h3>
-    <p>Turning raw data into something meaningful — aggregating logs,
-    formatting input, preparing data for ML.</p>
-    <div class="eg">
-      <span class="eg__tag">Netflix</span>
-      <p>Raw viewing logs → cleaned and analysed daily → personalised
-      recommendations.</p>
-    </div>
-  </section>
-</div>
 
 
-<!-- ===================================================================== -->
-<h2 id="tradeoffs">Design trade-offs</h2>
+        <!-- ===================================================================== -->
 
-<p>Designing a system means choosing what to optimise and what to sacrifice. A
-system tuned for reads may do badly on writes. Buying performance usually means
-paying in complexity somewhere else.</p>
+        <h2 id="heart">The heart of system design</h2>
 
-<blockquote>
-  It is not about finding the perfect solution. It is about the best solution
-  for <em>our</em> specific use case.
-</blockquote>
+        <p>At its core, system design is about deciding how data <strong>moves</strong>,
+        <strong>is stored</strong>, and <strong>is processed</strong>.</p>
 
+        <div class="trio">
+          <section class="trio__card" data-kind="move">
+            <h3>Moving data</h3>
+            <p>Data moves from one part of the system to another, such as from a user
+            to a server.</p>
+          </section>
+
+          <section class="trio__card" data-kind="store">
+            <h3>Storing data</h3>
+            <p>Data is stored so the system can use it later. Different types of data
+            may need different storage.</p>
+          </section>
+
+          <section class="trio__card" data-kind="transform">
+            <h3>Processing data</h3>
+            <p>Data can be changed or processed to make it useful to the system.</p>
+          </section>
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+        <!-- ===================================================================== -->
+        <h2 id="tradeoffs">Design trade-offs</h2>
+
+        <p>Designing a system means choosing what to optimise and what to sacrifice. Every design choice has a trade-off. Improving one part of a system can make
+        another part more expensive, complex, or slower.</p>
+
+        <blockquote>
+          It is not about finding the perfect solution. It is about the best solution
+          for <em>our</em> specific use case.
+        </blockquote>
+
+
+
+        
+
+<!-- STOPEED HERE  -->
 
 <!-- ===================================================================== -->
 <h2 id="cap">CAP theorem (Brewer's theorem)</h2>

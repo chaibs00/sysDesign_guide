@@ -18,8 +18,8 @@ window.SITE = {
         ["distributed.html", "Scaling From One Server"],
         ["estimation.html", "Estimating Scale"],
         ["availability.html", "Availability"],
-        ["cap.html", "CAP Theorem"],
         ["consistency.html", "Consistency"],
+        ["cap.html", "CAP Theorem"],
         ["tradeoffs.html", "Trade-offs"]
       ],
       color: "var(--c-foundations)"

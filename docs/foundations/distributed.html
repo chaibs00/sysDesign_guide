@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling From One Server</title>
+<meta name="description" content="How a simple application grows when one machine is no longer enough — vertical scaling, horizontal scaling, load balancing and the road to a distributed system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Guide sections"></nav>
+  <main class="main">
+    <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
+    <article class="prose">
+
+<h1>Scaling From One Server</h1>
+
+<p class="lede">Every large system started as one machine. This page follows that
+growth step by step — each new piece of architecture appears because something
+broke, not because it looked good on a diagram.</p>
+
+
+<h2>1. Everything on one server</h2>
+
+<p>At the start there is one machine. It runs the application, the database and
+the files, and users talk to it directly.</p>
+
+<div class="arch" aria-label="One server running the application, database and storage">
+  <div class="node user">Users</div>
+  <div class="link"></div>
+  <div class="server-box">
+    <span class="server-label">Server</span>
+    <div class="parts">
+      <div class="part">Application</div>
+      <div class="part">Database</div>
+      <div class="part">Storage</div>
+    </div>
+  </div>
+</div>
+
+<p>This is a perfectly good design. It is cheap, there is nothing to coordinate,
+you can deploy by copying files onto one box, and debugging means reading one
+log. Most projects never need anything more.</p>
+
+<p>The weakness is in the same sentence: everything depends on that one machine.</p>
+
+
+<h2>2. When one server isn't enough</h2>
+
+<p>As traffic grows, the machine runs into physical limits. Each of its resources
+can be the first to run out:</p>
+
+<div class="limits">
+  <div class="limit"><b>CPU</b><span>Requests queue while the processor is busy, so every response gets slower.</span></div>
+  <div class="limit"><b>RAM</b><span>The app and the database compete for memory, and the system starts swapping to disk.</span></div>
+  <div class="limit"><b>Storage</b><span>The disk fills up, or is too slow to serve the reads and writes coming in.</span></div>
+  <div class="limit"><b>Network</b><span>The connection saturates and traffic waits, no matter how idle the CPU is.</span></div>
+  <div class="limit"><b>Requests</b><span>More connections arrive than the server can accept, and some are simply refused.</span></div>
+</div>
+
+<div class="note">
+  <p><b>Single point of failure.</b> Resources are the slow problem. The sharp
+  one is that a single machine is a single point of failure: if it crashes, loses
+  power, or gets a bad deploy, there is nothing else to serve the users. The
+  whole product is down until that one box comes back.</p>
+</div>
+
+
+<h2>3. Scale up — vertical scaling</h2>
+
+<p>The first and most obvious answer is to make the machine bigger: more CPU
+cores, more RAM, a faster disk. This is <b>vertical scaling</b>.</p>
+
+<div class="scale-fig">
+  <figure class="scale-card">
+    <figcaption>Vertical scaling<span>Keep one server, give it more resources</span></figcaption>
+    <div class="scale-stage">
+      <div class="node grow-node">Server</div>
+    </div>
+  </figure>
+</div>
+
+<p>It is attractive because nothing in your code has to change. The application
+still talks to one database on one machine, and there is no new component to
+operate.</p>
+
+<p>But it runs out in two ways. There is a ceiling — you cannot buy an infinitely
+large machine, and the price climbs much faster than the performance does. And
+however large it gets, it is still one machine, so the single point of failure
+is exactly where it was.</p>
+
+
+<h2>4. Split the responsibilities</h2>
+
+<p>Before adding more machines, separate the ones you have by job. The
+application moves to its own server, the database to another.</p>
+
+<div class="arch" aria-label="Users to an application server, which talks to a database server with storage">
+  <div class="node user">Users</div>
+  <div class="link"></div>
+  <div class="node">App server</div>
+  <div class="link"></div>
+  <div class="node">Database server</div>
+</div>
+
+<p>Now each part can be sized for what it actually needs — the database machine
+gets memory and fast disks, the application machine gets CPU. They also stop
+competing: a heavy query no longer starves the web server of memory. And
+because they are separate, they can be scaled separately, which is what the next
+step depends on.</p>
+
+<div class="note">
+  <p>In practice, splitting the database out and buying a bigger machine often
+  happen around the same time. They are listed in this order because scaling up
+  is usually the first reaction, not because it has to come first.</p>
+</div>
+
+
+<h2>5. Scale out — horizontal scaling</h2>
+
+<p>The other answer is to stop growing one machine and <b>add more
+machines</b>. Adding more servers is <b>horizontal scaling</b> — this is the
+term the rest of system design is built on.</p>
+
+<div class="scale-fig two">
+  <figure class="scale-card">
+    <figcaption>Vertical scaling<span>One server, made bigger</span></figcaption>
+    <div class="scale-stage">
+      <div class="node grow-node">Server</div>
+    </div>
+    <p class="scale-note">Simple, no code changes — but capped, expensive at the
+    top end, and still one machine that can die.</p>
+  </figure>
+
+  <figure class="scale-card">
+    <figcaption>Horizontal scaling<span>More servers, side by side</span></figcaption>
+    <div class="scale-stage row">
+      <div class="node">Server</div>
+      <div class="node pop" style="--d:.35s">Server</div>
+      <div class="node pop" style="--d:.7s">Server</div>
+    </div>
+    <p class="scale-note">No real ceiling, and losing one machine no longer takes
+    the system down — but traffic now has to be shared between them.</p>
+  </figure>
+</div>
+
+<p>Something has to decide which server receives each request, and that
+something is a <b>load balancer</b>. It sits in front of the application servers
+as the single address users talk to, and spreads incoming requests across the
+machines behind it.</p>
+
+<div class="arch lb-arch" aria-label="Users to a load balancer, which distributes requests across three application servers">
+  <div class="node user">Users</div>
+  <div class="link"></div>
+  <div class="node lb">Load balancer</div>
+  <div class="fan">
+    <div class="node">App 1</div>
+    <div class="node">App 2</div>
+    <div class="node">App 3</div>
+  </div>
+</div>
+
+<p>The simplest strategy is round robin: first request to App 1, next to App 2,
+next to App 3, then back to the start. The load balancer also checks whether
+each server is still healthy, and stops sending traffic to one that has stopped
+answering. That is what turns three machines into a system that survives losing
+one of them.</p>
+
+
+<h2>6. Application servers must be stateless</h2>
+
+<p>Spreading requests only works if any server can handle any request. That
+breaks the moment a server remembers something about a user in its own memory.</p>
+
+<div class="eg">
+  <span class="eg-tag">example</span>
+  <p>A user logs in and the load balancer sends them to App 1, which stores the
+  session in local memory. Their next click lands on App 3 — which knows nothing
+  about them. The user is told to log in again, on a site they never left.</p>
+</div>
+
+<p>The fix is to keep application servers <b>stateless</b>: a server holds
+nothing between requests that another server would need. Anything shared —
+sessions, uploaded files, user data — lives outside the application servers, in
+the database or another shared store. Each machine then becomes interchangeable,
+and you can add or remove them freely.</p>
+
+
+<h2>7. The database becomes the bottleneck</h2>
+
+<p>Now the application layer scales by adding machines. But all of those
+machines read and write the same database.</p>
+
+<div class="arch lb-arch" aria-label="Users to a load balancer, three application servers, all pointing to one database">
+  <div class="node user">Users</div>
+  <div class="link"></div>
+  <div class="node lb">Load balancer</div>
+  <div class="fan">
+    <div class="node">App 1</div>
+    <div class="node">App 2</div>
+    <div class="node">App 3</div>
+  </div>
+  <div class="link"></div>
+  <div class="node db-hot">Database</div>
+</div>
+
+<p>The pressure has moved rather than disappeared. Ten application servers just
+means ten servers sending queries to the same machine, and that machine is now
+the limit — and the single point of failure you thought you had removed.</p>
+
+<p>There are several directions out, each covered later in the guide:</p>
+
+<ul style="margin:.4rem 0 0; line-height:1.5;">
+  <li><b>Read replicas</b> — copies of the database that serve reads, while writes go to one primary.</li>
+  <li><b>Caching</b> — keep frequently read data in memory so the database is never asked for it.</li>
+  <li><b>Database scaling</b> — a bigger database machine, and tuning what it has to do.</li>
+  <li><b>Sharding</b> — split the data across several databases, each holding one slice.</li>
+</ul>
+
+
+<h2>8. From one server to a distributed system</h2>
+
+<p>Look at what the architecture has become: several machines, in different
+roles, working together over a network to serve one application. That is a
+<b>distributed system</b>.</p>
+
+<p>Getting here solved the problems of section 2, and introduced a new
+category of them — ones that simply cannot happen on a single machine:</p>
+
+<div class="limits">
+  <div class="limit"><b>Network failures</b><span>Messages between machines can be lost, delayed or duplicated.</span></div>
+  <div class="limit"><b>Latency</b><span>A call to another machine is far slower than a call inside one.</span></div>
+  <div class="limit"><b>Partial failure</b><span>One part is down while the rest keeps running, so the system is neither up nor down.</span></div>
+  <div class="limit"><b>Consistency</b><span>Copies of the same data on different machines can disagree.</span></div>
+  <div class="limit"><b>Coordination</b><span>Machines have to agree on who does what, and who is in charge.</span></div>
+</div>
+
+<p>Nearly every topic that follows in this guide exists to deal with one of
+these five. The next pages start with how to estimate the scale you are
+designing for, and what happens to availability once there are many machines
+that can fail.</p>
+
+
+<h2>Recap</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>Problem</th><th>Response</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>One machine is running out of CPU, RAM or disk</td><td>Scale up — a bigger machine</td></tr>
+    <tr><td>App and database fight for the same resources</td><td>Split them onto separate servers</td></tr>
+    <tr><td>A bigger machine is no longer enough, or is a single point of failure</td><td>Scale out — add more servers</td></tr>
+    <tr><td>Several servers, and traffic has to reach them</td><td>Put a load balancer in front</td></tr>
+    <tr><td>Users lose their session when routed to another server</td><td>Make application servers stateless</td></tr>
+    <tr><td>All servers hammer one database</td><td>Replicas, caching, sharding</td></tr>
+  </tbody>
+</table>
+
+    </article>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
