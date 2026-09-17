@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency</title>
+<meta name="description" content="Strong and eventual consistency — what it means for copies of the same data to agree, and when each one is the right choice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Guide sections"></nav>
+  <main class="main">
+    <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
+    <article class="prose">
+
+<h1>Consistency</h1>
+
+<p class="lede">Once the same data lives on more than one machine, the copies can
+disagree. Consistency is the rule you choose about how much disagreement is
+allowed.</p>
+
+
+<h2>1. Where the problem comes from</h2>
+
+<p>On one server there is one copy of the data, so the question never arises.
+Whatever you wrote is what the next read returns.</p>
+
+<p>Systems keep copies for the reasons from the last two pages: replicas serve
+reads so the primary is not overwhelmed, and they take over if the primary dies.
+The moment you have copies, a write has to travel from one machine to the
+others, and travelling takes time — a few milliseconds inside a data centre,
+much more across continents.</p>
+
+<div class="replica-fig" aria-label="A write reaching the primary, then propagating to two replicas">
+  <div class="node lb">Write</div>
+  <div class="link"></div>
+  <div class="node">Primary</div>
+  <div class="prop">
+    <div class="node r1">Replica A</div>
+    <div class="node r2">Replica B</div>
+  </div>
+</div>
+
+<p>During that gap, a reader on the primary and a reader on a replica see two
+different answers. Consistency is about what the system does with that gap.</p>
+
+
+<h2>2. Strong consistency</h2>
+
+<p>With <b>strong consistency</b>, everyone always sees the latest write. Once a
+write is confirmed, no read anywhere can return the old value.</p>
+
+<p>The system achieves this by waiting: the write is not acknowledged until the
+copies agree, or reads are routed only to a machine known to be current. Either
+way, someone waits — which makes writes slower, and means the system may refuse
+to answer at all when machines cannot reach each other. That refusal is the
+choice described on the <a href="cap.html">CAP Theorem</a> page.</p>
+
+
+<h2>3. Eventual consistency</h2>
+
+<p>With <b>eventual consistency</b>, the write is accepted immediately and
+spreads to the other copies in the background. Reads are answered straight away,
+possibly with slightly old data, and all copies agree after a short delay —
+usually well under a second.</p>
+
+<p>This is faster and stays available when parts of the system are unreachable,
+because nothing is waiting for agreement. The price is that a reader can see
+stale data, and two readers can briefly see different things.</p>
+
+<div class="cmp">
+  <div class="cmp-col">
+    <h4>Strong</h4>
+    <ul>
+      <li>Always the latest value</li>
+      <li>Slower writes</li>
+      <li>May reject requests during network problems</li>
+      <li>Simple to reason about in code</li>
+    </ul>
+  </div>
+  <div class="cmp-col">
+    <h4>Eventual</h4>
+    <ul>
+      <li>Possibly stale for a moment</li>
+      <li>Fast reads and writes</li>
+      <li>Stays available during network problems</li>
+      <li>The application must tolerate old values</li>
+    </ul>
+  </div>
+</div>
+
+
+<h2>4. What a user actually sees</h2>
+
+<div class="eg">
+  <span class="eg-tag">example</span>
+  <p>Amira likes a post. The write goes to the primary. A moment later Ben loads
+  the same post, and his request is served by a replica that has not received the
+  update yet — so he sees the old count. A second later he refreshes and the
+  number is right.</p>
+  <p>Nothing was lost and nobody was harmed. Now replace the like count with an
+  account balance, and a withdrawal that reads a stale number lets someone spend
+  money twice.</p>
+</div>
+
+<p>That contrast is the whole decision. The question is never "which model is
+better" but "what does it cost my users if this particular value is a second out
+of date".</p>
+
+
+<h2>5. A useful middle ground</h2>
+
+<p>Between the two extremes sits a guarantee worth knowing:
+<b>read your own writes</b>. Other people may see stale data for a moment, but
+you always see your own changes immediately.</p>
+
+<p>It matters because stale data is only confusing when you know it is wrong. If
+you edit your profile and the page still shows the old name, you assume the save
+failed. If someone else sees the old name for two seconds, they never notice.
+Systems get this by routing a user's reads to the same copy that took their
+write, for a short time after it.</p>
+
+
+<h2>6. Choosing</h2>
+
+<table class="tbl">
+  <thead><tr><th>Data</th><th>Model</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Account balance, payments</td><td>Strong</td><td>A stale read means money is wrong</td></tr>
+    <tr><td>Inventory for the last item in stock</td><td>Strong</td><td>Two buyers could both get it</td></tr>
+    <tr><td>Likes, views, follower counts</td><td>Eventual</td><td>Being off by a few for a second costs nothing</td></tr>
+    <tr><td>Timelines, feeds, search results</td><td>Eventual</td><td>Nobody knows what the "correct" feed was</td></tr>
+    <tr><td>Your own profile edits</td><td>Read your own writes</td><td>You must see your change, others can wait</td></tr>
+  </tbody>
+</table>
+
+<p>Real systems mix these inside one product. The same application can keep
+payments strongly consistent and view counts eventually consistent, because
+consistency is chosen per piece of data, not once for the whole system.</p>
+
+
+<h2>Recap</h2>
+
+<table class="tbl">
+  <thead><tr><th>Model</th><th>Guarantee</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Strong</td><td>Every read returns the latest write</td><td>Slower, and less available during failures</td></tr>
+    <tr><td>Eventual</td><td>Copies agree after a short delay</td><td>Reads can be briefly stale</td></tr>
+    <tr><td>Read your own writes</td><td>You see your own changes at once</td><td>Reads must be routed carefully</td></tr>
+  </tbody>
+</table>
+
+    </article>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

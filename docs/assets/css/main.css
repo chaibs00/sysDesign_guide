@@ -2183,3 +2183,271 @@ html[data-theme="dark"]  #themeBtn { color: #f5c542; }
   .grow-node, .pop { animation: none; }
   .grow-node { min-width: 150px; padding: 1.5rem 1rem; }
 }
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   17. ESTIMATION PAGE — formula blocks and the live calculator
+   Used by: foundations/estimation.html
+   Requires section 16 for .limits / .limit and .tbl from the base styles.
+   ========================================================================== */
+
+/* --- 17.1 Formula block --------------------------------------------------- */
+.formula {
+  margin: 1.3rem 0;
+  padding: .9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--c-foundations);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--c-foundations) 4%, transparent);
+}
+.f-line {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: .88rem;
+  line-height: 1.9;
+}
+.f-line b {
+  font-weight: 500;
+  color: var(--c-foundations);
+}
+
+/* --- 17.2 Calculator ------------------------------------------------------ */
+.calc {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  margin: 1.4rem 0;
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.calc-inputs { display: grid; gap: .7rem; }
+.calc-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-size: .82rem;
+  opacity: .85;
+}
+.calc-inputs input {
+  padding: .45rem .6rem;
+  font: inherit;
+  font-size: .9rem;
+  font-family: "IBM Plex Mono", monospace;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.calc-inputs input:focus-visible {
+  outline: 2px solid var(--c-foundations);
+  outline-offset: 1px;
+  border-color: var(--c-foundations);
+}
+
+.calc-out {
+  display: grid;
+  gap: .5rem;
+  padding: .9rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c-foundations) 7%, transparent);
+}
+.out {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .8rem;
+  padding-bottom: .45rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-foundations) 20%, transparent);
+}
+.out:last-child { border-bottom: none; padding-bottom: 0; }
+.out span { font-size: .8rem; opacity: .75; }
+.out b {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--c-foundations);
+}
+
+/* --- 17.3 Responsive ------------------------------------------------------ */
+@media (max-width: 640px) {
+  .calc { grid-template-columns: 1fr; }
+}
+
+
+/* ==========================================================================
+   18. PERFORMANCE / AVAILABILITY / CONSISTENCY PAGES
+   Used by: foundations/availability.html, foundations/consistency.html
+   Requires section 16 for .node, .link, .limits, .scale-note.
+   ========================================================================== */
+
+/* --- 18.1 Highlighted row in the nines table ------------------------------ */
+.tbl.nines .hot {
+  background: color-mix(in srgb, var(--c-foundations) 9%, transparent);
+}
+.tbl.nines .hot td { font-weight: 500; }
+
+/* --- 18.2 Single point of failure comparison ------------------------------ */
+.spof {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+  margin: 1.5rem 0;
+}
+.spof-col {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.spof-col h4 { margin: 0 0 .8rem; font-size: .95rem; }
+.spof-col.bad  { border-top: 3px solid #c2553f; }
+.spof-col.good { border-top: 3px solid var(--c-foundations); }
+
+.spof-chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.spof-chain .node { min-width: 92px; font-size: .78rem; padding: .45rem .7rem; }
+.spof-chain .link { height: 18px; }
+
+.pair { display: flex; gap: .35rem; }
+.node.dim {
+  opacity: .5;
+  border-style: dashed;
+  background: transparent;
+}
+.node.fail {
+  border-color: #c2553f;
+  background: color-mix(in srgb, #c2553f 12%, transparent);
+}
+
+/* --- 18.3 Replication figure (consistency page) --------------------------- */
+.replica-fig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1.6rem 0;
+  padding: 1.4rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c-foundations) 3%, transparent);
+}
+.prop {
+  position: relative;
+  display: flex;
+  gap: .8rem;
+  margin-top: 26px;
+}
+.prop::before {
+  content: "";
+  position: absolute;
+  top: -26px;
+  left: 25%;
+  right: 25%;
+  height: 13px;
+  border: 1px solid color-mix(in srgb, var(--c-foundations) 45%, transparent);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+/* replicas catch up a moment after the write lands */
+.r1 { animation: catch-up 3.2s ease-in-out infinite; animation-delay: .5s; }
+.r2 { animation: catch-up 3.2s ease-in-out infinite; animation-delay: .9s; }
+@keyframes catch-up {
+  0%, 20%   { opacity: .4; border-style: dashed; }
+  45%, 100% { opacity: 1;  border-style: solid; }
+}
+
+/* --- 18.4 Two-column comparison lists ------------------------------------- */
+.cmp {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr 1fr;
+  margin: 1.5rem 0;
+}
+.cmp-col {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--c-foundations);
+  border-radius: 0 10px 10px 0;
+}
+.cmp-col h4 { margin: 0 0 .6rem; font-size: .95rem; color: var(--c-foundations); }
+.cmp-col ul { margin: 0; padding-left: 1.1rem; }
+.cmp-col li { font-size: .87rem; line-height: 1.5; margin-bottom: .25rem; }
+
+/* --- 18.5 Responsive ------------------------------------------------------ */
+@media (max-width: 640px) {
+  .spof, .cmp { grid-template-columns: 1fr; }
+}
+
+/* --- 18.6 Reduced motion --------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .r1, .r2 { animation: none; }
+}
+
+
+/* ==========================================================================
+   19. TRADE-OFFS PAGE — gain / cost cards
+   Used by: foundations/tradeoffs.html
+   ========================================================================== */
+
+.tradeoffs {
+  display: grid;
+  gap: .8rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  margin: 1.5rem 0;
+}
+
+.to {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.to h4 {
+  margin: 0 0 .7rem;
+  font-size: .95rem;
+  color: var(--c-foundations);
+}
+
+/* one gain or cost line: label on the left, text on the right */
+.to-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: .6rem;
+  align-items: start;
+  margin-bottom: .5rem;
+}
+.to-row p { margin: 0; font-size: .86rem; line-height: 1.45; }
+
+.to-row span {
+  padding: .15rem .4rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: .68rem;
+  text-align: center;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.to-row .gain {
+  color: var(--c-foundations);
+  background: color-mix(in srgb, var(--c-foundations) 12%, transparent);
+}
+.to-row .cost {
+  color: #c2553f;
+  background: color-mix(in srgb, #c2553f 12%, transparent);
+}
+
+.to-note {
+  margin: .7rem 0 0;
+  padding-top: .6rem;
+  border-top: 1px solid var(--line);
+  font-size: .82rem;
+  line-height: 1.45;
+  opacity: .75;
+}

@@ -17,7 +17,7 @@ window.SITE = {
         ["computer-architecture.html", "How a Computer Works"],
         ["distributed.html", "Scaling From One Server"],
         ["estimation.html", "Estimating Scale"],
-        ["availability.html", "Availability"],
+        ["availability.html", "Performance and Availability"],
         ["consistency.html", "Consistency"],
         ["cap.html", "CAP Theorem"],
         ["tradeoffs.html", "Trade-offs"]

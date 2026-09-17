@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to reason about trade-offs — SysDesign_guide</title>
-<meta name="description" content="Notes on How to reason about trade-offs.">
+<title>Trade-offs</title>
+<meta name="description" content="Every design choice buys something and costs something — the recurring trade-offs behind system design decisions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/main.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <div class="shell">
@@ -16,19 +17,138 @@
   <main class="main">
     <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
     <article class="prose">
-<h1>How to reason about trade-offs</h1>
-<p class="lede">Notes on how to reason about trade-offs.</p>
-<h2 id="the-idea">The idea</h2>
-<p class="slot">Your notes on this go here.</p>
-<h2 id="worked-through">Worked through</h2>
-<p class="slot">Your notes on this go here.</p>
-<h2 id="where-people-get-it-wrong">Where people get it wrong</h2>
-<p class="slot">Your notes on this go here.</p>
-    </article>
-    <nav data-pager aria-label="Previous and next page"></nav>
-  </main>
-  <aside class="toc"></aside>
+
+<h1>Trade-offs</h1>
+
+<p class="lede">There is no best architecture. Every decision in this section
+bought something and charged for it — this page collects the bills.</p>
+
+
+<h2>1. Why there is no right answer</h2>
+
+<p>Look back at what the previous pages did. Adding servers bought capacity and
+charged a load balancer and stateless application code. Caching bought speed and
+charged staleness. Replication bought survival and charged consistency. Strong
+consistency bought correctness and charged latency.</p>
+
+<p>Nothing was free, and nothing was wrong. Each one was the right choice for
+some system and the wrong one for another. That is what people mean when they
+say a design question has no correct answer — not that anything goes, but that
+the answer depends on which cost you can afford.</p>
+
+<div class="note">
+  <p><b>This is what interviews are testing.</b> Naming a cache is not the
+  answer; knowing that you have just introduced stale data, and saying which data
+  can tolerate it, is. A design is judged by whether you can state its price.</p>
 </div>
+
+
+<h2>2. The recurring trade-offs</h2>
+
+<p>The same handful shows up in almost every system.</p>
+
+<div class="tradeoffs">
+
+  <div class="to">
+    <h4>Consistency vs availability</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>Every read is correct, everywhere.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>Slower writes, and the system may refuse requests when machines cannot reach each other.</p></div>
+    <p class="to-note">Money and inventory take the cost. Feeds and counters do not.</p>
+  </div>
+
+  <div class="to">
+    <h4>Latency vs throughput</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>More total work done per second by batching and queueing.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>Each individual request waits longer.</p></div>
+    <p class="to-note">Interactive pages want low latency; background jobs want high throughput.</p>
+  </div>
+
+  <div class="to">
+    <h4>Scale up vs scale out</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>Scaling out removes the ceiling and survives a machine dying.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>A load balancer, stateless servers, and a distributed system to operate.</p></div>
+    <p class="to-note">Scaling up first is not a mistake — it buys time cheaply.</p>
+  </div>
+
+  <div class="to">
+    <h4>Caching vs freshness</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>Far faster reads and much less load on the database.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>Users can see out-of-date data, and you now own the problem of when to invalidate it.</p></div>
+    <p class="to-note">Ask how old a value may be before anyone is harmed.</p>
+  </div>
+
+  <div class="to">
+    <h4>Synchronous vs asynchronous</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>Doing work in the background makes the response instant and absorbs traffic spikes.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>The user leaves before the work is finished, so you need retries, status and failure handling.</p></div>
+    <p class="to-note">Send the confirmation email in the background; take the payment in the request.</p>
+  </div>
+
+  <div class="to">
+    <h4>Simple vs scalable</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>Headroom for traffic you expect later.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>More moving parts to build, deploy, debug and pay for — today, for a problem you may never have.</p></div>
+    <p class="to-note">The most common failure in design is solving a scale you do not have.</p>
+  </div>
+
+  <div class="to">
+    <h4>Cost vs everything else</h4>
+    <div class="to-row"><span class="gain">You gain</span><p>Speed, redundancy and capacity, all of which are purchasable.</p></div>
+    <div class="to-row"><span class="cost">You pay</span><p>Literally — servers, replicas and extra data centres are line items every month.</p></div>
+    <p class="to-note">Four nines and five nines are an engineering question and a budget question.</p>
+  </div>
+
+</div>
+
+
+<h2>3. How to make the choice</h2>
+
+<p>The trade-off itself never tells you which side to take. What decides it is
+the product, and three questions usually settle it:</p>
+
+<ul style="margin:.4rem 0 0; line-height:1.55;">
+  <li><b>What breaks if this is wrong?</b> Wrong money is unacceptable; a like
+  count that is briefly off is not.</li>
+  <li><b>What scale are we actually at?</b> Estimate it. Most systems are far
+  smaller than the design they are given.</li>
+  <li><b>What can we afford — in money and in people?</b> A design your team
+  cannot operate at 3 a.m. is not a working design.</li>
+</ul>
+
+<p>Then say the cost out loud. "We cache the restaurant list for 60 seconds,
+so a menu change can take a minute to appear, and that is acceptable" is a
+complete decision. "We add a cache" is not.</p>
+
+
+<h2>4. The end of Foundations</h2>
+
+<p>You now have the mental model the rest of the guide is built on: how one
+machine runs code, why a single machine stops being enough, what adding machines
+costs, how to size a system before designing it, how to measure whether it is
+good, and what has to be given up to make it correct.</p>
+
+<p>Everything that follows is detail on the pieces named along the way — load
+balancers, caches, databases, queues — and how to assemble them into systems.</p>
+
+
+<h2>Recap</h2>
+
+<table class="tbl">
+  <thead><tr><th>Choice</th><th>Gain</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Strong consistency</td><td>Always correct reads</td><td>Slower, less available</td></tr>
+    <tr><td>Batching</td><td>Higher throughput</td><td>Higher latency</td></tr>
+    <tr><td>Scaling out</td><td>No ceiling, survives failure</td><td>Complexity</td></tr>
+    <tr><td>Caching</td><td>Speed</td><td>Stale data</td></tr>
+    <tr><td>Async work</td><td>Fast responses</td><td>Failure handling</td></tr>
+    <tr><td>More redundancy</td><td>Higher availability</td><td>Money</td></tr>
+  </tbody>
+</table>
+
+    </article>
+  </main>
+</div>
+<script src="../assets/js/site.js"></script>
 <script src="../assets/js/nav.js"></script>
 <script src="../assets/js/app.js"></script>
 </body>
