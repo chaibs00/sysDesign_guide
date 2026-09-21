@@ -72,6 +72,63 @@
   };
 
   /* ---------- sidebar ---------- */
+  // var side = document.querySelector(".side");
+  // if (!side) hdr.querySelector("#menuBtn").style.display = "none";
+  // if (side) {
+  //   var openState = {};
+  //   try { openState = JSON.parse(store.get("sdg-open") || "{}"); } catch (e) {}
+  //   var currentSid = current > -1 ? flat[current].sid : null;
+
+  //   side.innerHTML = SITE.sections.map(function (s) {
+  //     var open = s.id === currentSid || openState[s.id] === true;
+  //     return '<div class="side__sec" data-id="' + s.id + '" data-open="' + open + '">' +
+  //       '<button class="side__toggle" aria-expanded="' + open + '">' + I.chev + "<span>" + s.title + "</span></button>" +
+  //       '<ul class="side__list">' + s.pages.map(function (p) {
+  //         var href = s.id + "/" + p[0];
+  //         var cur = href === rel ? ' aria-current="page"' : "";
+  //         return '<li><a href="' + BASE + href + '"' + cur + ">" + p[1] + "</a></li>";
+  //       }).join("") + "</ul></div>";
+  //   }).join("");
+
+  //   side.addEventListener("click", function (e) {
+  //     var btn = e.target.closest(".side__toggle");
+  //     if (!btn) return;
+  //     var sec = btn.parentElement;
+  //     var open = sec.dataset.open !== "true";
+  //     sec.dataset.open = open;
+  //     btn.setAttribute("aria-expanded", open);
+  //     openState[sec.dataset.id] = open;
+  //     store.set("sdg-open", JSON.stringify(openState));
+  //   });
+
+  //   var mq = window.matchMedia("(max-width: 900px)");
+  //   function syncSide() { side.hidden = mq.matches; }
+  //   syncSide();
+  //   mq.addEventListener("change", syncSide);
+  //   hdr.querySelector("#menuBtn").onclick = function () {
+  //     side.hidden = !side.hidden;
+  //     this.setAttribute("aria-expanded", !side.hidden);
+  //   };
+  //   var act = side.querySelector('[aria-current="page"]');
+  //   if (act) act.scrollIntoView({ block: "center" });
+  // }
+    /* ---------- sidebar ---------- */
+  var SEC_ICONS = {
+    "foundations":  '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>',
+    "components":   '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    "data":         '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    "apis":         '<path d="M4 8h15l-4-4"/><path d="M20 16H5l4 4"/>',
+    "patterns":     '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    "production":   '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/>',
+    "security":     '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    "case-studies": '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+    "interview":    '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7"/><path d="M12 17h.01"/>'
+  };
+  function secIcon(id) {
+    return '<svg class="side__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SEC_ICONS[id] || "") + "</svg>";
+  }
+  // I.panel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+
   var side = document.querySelector(".side");
   if (!side) hdr.querySelector("#menuBtn").style.display = "none";
   if (side) {
@@ -79,17 +136,32 @@
     try { openState = JSON.parse(store.get("sdg-open") || "{}"); } catch (e) {}
     var currentSid = current > -1 ? flat[current].sid : null;
 
-    side.innerHTML = SITE.sections.map(function (s) {
-      var open = s.id === currentSid || openState[s.id] === true;
-      return '<div class="side__sec" data-id="' + s.id + '" data-open="' + open + '">' +
-        '<button class="side__toggle" aria-expanded="' + open + '">' + I.chev + "<span>" + s.title + "</span></button>" +
-        '<ul class="side__list">' + s.pages.map(function (p) {
-          var href = s.id + "/" + p[0];
-          var cur = href === rel ? ' aria-current="page"' : "";
-          return '<li><a href="' + BASE + href + '"' + cur + ">" + p[1] + "</a></li>";
-        }).join("") + "</ul></div>";
-    }).join("");
+    side.innerHTML =
+      // '<div class="side__top"><button class="side__collapse" id="sideCollapse" aria-label="Collapse sidebar" aria-expanded="true">' + I.panel + "</button></div>" +
+      SITE.sections.map(function (s) {
+        var open = s.id === currentSid || openState[s.id] === true;
+        return '<div class="side__sec" data-id="' + s.id + '" data-open="' + open + '" style="--sec:' + s.color + '">' +
+          '<button class="side__toggle" aria-expanded="' + open + '" title="' + s.title + '">' +
+            secIcon(s.id) + '<span class="side__label">' + s.title + "</span>" + I.chev +
+          "</button>" +
+          '<ul class="side__list">' + s.pages.map(function (p) {
+            var href = s.id + "/" + p[0];
+            var cur = href === rel ? ' aria-current="page"' : "";
+            return '<li><a href="' + BASE + href + '"' + cur + ">" + p[1] + "</a></li>";
+          }).join("") + "</ul></div>";
+      }).join("");
 
+    /* collapse / expand (remembered between pages) */
+    // var collapseBtn = side.querySelector("#sideCollapse");
+    // function setCollapsed(c) {
+    //   document.documentElement.classList.toggle("side-collapsed", c);
+    //   collapseBtn.setAttribute("aria-label", c ? "Expand sidebar" : "Collapse sidebar");
+    //   collapseBtn.setAttribute("aria-expanded", String(!c));
+    //   store.set("sdg-side", c ? "collapsed" : "open");
+    // }
+    // setCollapsed(store.get("sdg-side") === "collapsed");
+
+    /* toggle sections */
     side.addEventListener("click", function (e) {
       var btn = e.target.closest(".side__toggle");
       if (!btn) return;
@@ -135,6 +207,8 @@
   if (pagerHost && current > -1) {
     var prev = flat[current - 1], next = flat[current + 1];
     pagerHost.className = "pager";
+    var sec = SITE.sections.find(function (s) { return s.id === flat[current].sid; });
+    if (sec) pagerHost.style.setProperty("--pg", sec.color);
     pagerHost.innerHTML =
       (prev ? '<a class="prev" href="' + BASE + prev.href + '"><span>Previous</span>' + prev.title + "</a>" : "<span></span>") +
       (next ? '<a class="next" href="' + BASE + next.href + '"><span>Next</span>' + next.title + "</a>" : "<span></span>");

@@ -49,75 +49,12 @@ maintaining the final product. Design is the bridge between requirements and
 implementation.</p>
 
 <figure class="fig">
-  <svg class="sdlc" viewBox="0 0 660 430" role="img"
-       aria-label="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning.">
-
-    <!-- the ring -->
-    <circle class="ring" cx="330" cy="215" r="130"/>
-    <circle class="ring-pulse" cx="330" cy="215" r="130"/>
-
-    <!-- centre -->
-    <text class="mid" x="330" y="211">SDLC</text>
-    <text class="mid-s" x="330" y="228">it never really stops</text>
-
-    <!-- 1 · top -->
-    <g class="ph ph--t">
-      <circle class="d" cx="330" cy="85" r="22"/>
-      <text class="n" x="330" y="89">1</text>
-      <text class="t" x="330" y="44">Planning</text>
-      <text class="s" x="330" y="56">define the goal</text>
-    </g>
-
-    <!-- 2 · upper right -->
-    <g class="ph ph--r">
-      <circle class="d" cx="442" cy="135" r="22"/>
-      <text class="n" x="442" y="139">2</text>
-      <text class="t" x="474" y="132">Analysis</text>
-      <text class="s" x="474" y="144">understand the needs</text>
-    </g>
-
-    <!-- 3 · lower right -->
-    <g class="ph ph--r">
-      <circle class="d" cx="442" cy="215" r="22"/>
-      <text class="n" x="442" y="219">3</text>
-      <text class="t" x="474" y="212">Design</text>
-      <text class="s" x="474" y="224">plan the solution</text>
-    </g>
-
-    <!-- 4 · lower right / bottom -->
-    <g class="ph ph--r">
-      <circle class="d" cx="398" cy="318" r="22"/>
-      <text class="n" x="398" y="322">4</text>
-      <text class="t" x="430" y="315">Implementation</text>
-      <text class="s" x="430" y="327">build the system</text>
-    </g>
-
-    <!-- 5 · lower left -->
-    <g class="ph ph--l">
-      <circle class="d" cx="262" cy="318" r="22"/>
-      <text class="n" x="262" y="322">5</text>
-      <text class="t" x="230" y="315">Testing</text>
-      <text class="s" x="230" y="327">check the system</text>
-    </g>
-
-    <!-- 6 · upper left -->
-    <g class="ph ph--l">
-      <circle class="d" cx="218" cy="215" r="22"/>
-      <text class="n" x="218" y="219">6</text>
-      <text class="t" x="186" y="212">Deployment</text>
-      <text class="s" x="186" y="224">release to users</text>
-    </g>
-
-    <!-- 7 · upper left -->
-    <g class="ph ph--l">
-      <circle class="d" cx="218" cy="135" r="22"/>
-      <text class="n" x="218" y="139">7</text>
-      <text class="t" x="186" y="132">Maintenance</text>
-      <text class="s" x="186" y="144">keep it running</text>
-    </g>
-
-  </svg>
+  <img src="../assets/img/sdlc.png"
+       alt="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning."
+       width="1200" height="800" loading="lazy">
+  <figcaption></figcaption>
 </figure>
+
 
 <div class="note">
   <p><b>Not always a linear process:</b> In Agile development, the team works in short iterations, designing, building, testing, and improving the system step by step. </p>
@@ -133,7 +70,6 @@ implementation.</p>
   <section class="split__card" data-kind="hld">
     <h3>High-level design</h3>
     <p class="split__q">What components do we need, and how do they work together?</p>
-    <p>The big picture: the main parts of the system and how they interact.</p>
     <ul>
       <li>system architecture</li>
       <li>main services or modules</li>
@@ -146,7 +82,6 @@ implementation.</p>
   <section class="split__card" data-kind="lld">
     <h3>Low-level design</h3>
     <p class="split__q">How should each component be implemented?</p>
-    <p>One level down: how a particular component actually works inside.</p>
     <ul>
       <li>classes and interfaces</li>
       <li>methods and functions</li>
@@ -180,9 +115,9 @@ implementation.</p>
     <div class="step__body">
       <p>Start by understanding what the system needs to do and what constraints it must meet.</p>
 
-      <dl class="pair">
-        <dt>Functional</dt><dd>what the system should do</dd>
-        <dt>Non-functional</dt><dd>how well the system should do it</dd>
+      <dl class="pills pills--sm">
+        <li><b>Functional :</b> what the system should do</li>
+        <li><b>Non-functional :</b> how well the system should do it</li>
       </dl>
 
       <div class="eg">
@@ -312,52 +247,78 @@ implementation.</p>
 
 
 <!-- what makes a good design -->
-
 <h2 id="good-design">What makes a good design?</h2>
 
-<p>Not simply one that works — one that survives growth, failure, change and
+<p>Not simply one that works, but one that survives growth, failure, change and
 the cost of running it.</p>
 
-<div class="quals">
+<div class="qgrid">
 
-  <details class="qual" data-q="scalability">
-    <summary>Scalability<em>can it grow?</em></summary>
-    <p>Can the system handle more users, requests or data as it grows?</p>
-  </details>
+  <div class="qt" data-q="scalability">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+    <h3>Scalability</h3>
+    <span class="qt__q">can it grow?</span>
+    <p>Handles more users, requests and data without a redesign.</p>
+  </div>
 
-  <details class="qual" data-q="performance">
-    <summary>Performance<em>how fast?</em></summary>
-    <p>How quickly does the system respond? ( <b>latency</b>, <b>response time</b> and <b>throughput</b>).</p>
-  </details>
+  <div class="qt" data-q="performance">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span>
+    <h3>Performance</h3>
+    <span class="qt__q">how fast?</span>
+    <p>How quickly it responds: <b>latency</b>, <b>response time</b>, <b>throughput</b>.</p>
+  </div>
 
-  <details class="qual" data-q="reliability">
-    <summary>Reliability<em>does it keep working?</em></summary>
-    <p>Can the system continue working when a component fails? </p>
-  </details>
+  <div class="qt" data-q="reliability">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <h3>Reliability</h3>
+    <span class="qt__q">does it keep working?</span>
+    <p>Keeps working correctly when a component fails.</p>
+  </div>
 
-  <details class="qual" data-q="availability">
-    <summary>Availability<em>is it reachable?</em></summary>
-    <p>How often is the system accessible to users?</p>
-  </details>
+  <div class="qt" data-q="availability">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg></span>
+    <h3>Availability</h3>
+    <span class="qt__q">is it reachable?</span>
+    <p>How much of the time users can actually reach it.</p>
+  </div>
 
-  <details class="qual" data-q="security">
-    <summary>Security<em>who can do what?</em></summary>
-    <p>Can users access only what they are allowed to access, and is sensitive
-    information protected from everyone else ?</p>
-  </details>
+  <div class="qt" data-q="security">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <h3>Security</h3>
+    <span class="qt__q">who can do what?</span>
+    <p>Users reach only what they're allowed to, and sensitive data stays protected.</p>
+  </div>
 
-  <details class="qual" data-q="maintainability">
-    <summary>Maintainability<em>can we change it?</em></summary>
-    <p>Can developers understand, fix and extend the system easily? </p>
-  </details>
+  <div class="qt" data-q="maintainability">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
+    <h3>Maintainability</h3>
+    <span class="qt__q">can we change it?</span>
+    <p>Developers can understand, fix and extend it easily.</p>
+  </div>
 
-  <details class="qual" data-q="cost">
-    <summary>Cost<em>How does it cost to run?</em></summary>
-    <p>A good design should meet the requirements without adding
-    unnecessary infrastructure or operational costs.</p>
-  </details>
+  <div class="qt qt--wide" data-q="cost">
+    <span class="qt__ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/></svg></span>
+    <div>
+      <h3>Cost <span class="qt__q">what does it cost to run?</span></h3>
+      <p>Every quality above costs something. A good design meets the requirements
+      without paying for infrastructure it doesn't need.
+    </div>
+  </div>
 
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <h2 id="trade-offs">It is all trade-offs</h2>

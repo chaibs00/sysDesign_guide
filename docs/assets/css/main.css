@@ -2568,3 +2568,89 @@ html[data-theme="dark"] .pager .next::before { background: var(--paper); }
   border-radius: 12px;
   background: #fff;
 }
+
+
+
+
+/* ============================================================================
+   20. QUALITIES — icon tiles
+   ========================================================================== */
+
+.qgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .7rem;
+  margin: 1.3rem 0 2rem;
+  max-width: var(--measure);
+}
+
+.qt {
+  --accent: var(--c-foundations);
+  display: flex; flex-direction: column; gap: .15rem;
+  padding: 1rem 1rem 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: 14px;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.qt:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.qt[data-q="performance"]     { --accent: var(--c-apis); }
+.qt[data-q="reliability"]     { --accent: var(--c-case-studies); }
+.qt[data-q="availability"]    { --accent: var(--c-components); }
+.qt[data-q="security"]        { --accent: var(--c-security); }
+.qt[data-q="maintainability"] { --accent: var(--c-data); }
+.qt[data-q="cost"]            { --accent: var(--c-production); }
+
+/* icon badge */
+.qt__ic {
+  display: grid; place-items: center;
+  width: 2.3rem; height: 2.3rem; margin-bottom: .55rem;
+  border-radius: 10px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  transition: background-color .18s ease, color .18s ease;
+}
+.qt__ic svg {
+  width: 1.2rem; height: 1.2rem;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.qt:hover .qt__ic { background: var(--accent); color: var(--surface); }
+
+.prose .qt h3 { margin: 0; font-size: 1rem; }
+.qt__q {
+  font-family: var(--ff-mono); font-size: .72rem; font-weight: 400;
+  color: var(--accent);
+}
+.prose .qt p {
+  margin: .45rem 0 0;
+  font-size: .86rem; line-height: 1.5; color: var(--muted);
+}
+.prose .qt p b { color: var(--text); font-weight: 600; }
+
+/* Cost: the wide bar that closes the grid */
+.qt--wide {
+  grid-column: 1 / -1;
+  flex-direction: row; align-items: flex-start; gap: 1rem;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.qt--wide .qt__ic { margin: 0; flex: none; }
+.prose .qt--wide h3 { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.prose .qt--wide p { margin-top: .3rem; }
+.prose .qt--wide a { color: var(--accent); font-weight: 500; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .qgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .qgrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+
