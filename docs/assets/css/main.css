@@ -362,15 +362,97 @@ html[data-theme="dark"]  #themeBtn { color: #f5c542; }
   background: repeating-linear-gradient(0deg, transparent 0 1.55rem, var(--grid) 1.55rem 1.56rem);
 }
 
-/* prev / next */
-.pager { display: flex; gap: 1rem; justify-content: space-between; margin-top: 3.5rem; max-width: var(--measure); }
-.pager a {
-  flex: 1; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--surface); color: var(--text); font-size: .92rem;
+
+
+/* prev / next — takes the current section's colour through --pg (set in app.js) */
+.pager {
+  --pg: var(--iris);                   /* fallback */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 3.5rem;
+  max-width: var(--measure);
 }
-.pager a:hover { border-color: var(--iris); text-decoration: none; }
-.pager span { display: block; font-size: .75rem; color: var(--muted); font-family: var(--ff-mono); }
-.pager .next { text-align: right; }
+
+.pager a {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center; gap: .05rem;
+  min-height: 3.4rem;
+  border-radius: 999px;
+  font-family: var(--ff-display); font-size: .98rem; font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.pager a:hover  { text-decoration: none; transform: translateY(-2px); }
+.pager a:active { transform: translateY(1px); }
+
+.pager a span {
+  font-family: var(--ff-mono); font-size: .66rem; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* arrow segment */
+.pager a::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; width: 2.9rem;
+}
+
+/* chevron */
+.pager a::before {
+  content: "";
+  position: absolute; top: 50%; z-index: 1;
+  width: 1.15rem; height: 1.15rem;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform .15s ease;
+}
+
+/* ---- Next: soft tint pill, solid arrow segment on the right ---- */
+.pager .next {
+  justify-self: end;
+  padding: .5rem 4.1rem .5rem 1.4rem;
+  background: color-mix(in srgb, var(--pg) 10%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--pg) 35%, transparent);
+  color: var(--pg);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--pg) 22%, transparent);
+}
+.pager .next:hover { border-color: var(--pg); }
+.pager .next::after  { right: 0; background: var(--pg); }
+.pager .next::before { right: .85rem; background: #fff; transform: translateY(-50%); }
+.pager .next:hover::before { transform: translate(3px, -50%); }
+
+/* ---- Previous: neutral pill, tinted arrow segment on the left ---- */
+.pager .prev {
+  justify-self: start;
+  padding: .5rem 1.4rem .5rem 4.1rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--text);
+  box-shadow: 0 3px 0 var(--line-soft);
+}
+.pager .prev:hover { border-color: color-mix(in srgb, var(--pg) 50%, var(--line)); }
+.pager .prev::after  { left: 0; background: color-mix(in srgb, var(--pg) 12%, var(--surface)); }
+.pager .prev::before { left: .85rem; background: var(--pg); transform: translateY(-50%) scaleX(-1); }
+.pager .prev:hover::before { transform: translate(-3px, -50%) scaleX(-1); }
+
+/* dark mode: section colours are light there, so the chevron goes dark */
+html[data-theme="dark"] .pager .next::before { background: var(--paper); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* ============================================================================
@@ -658,7 +740,9 @@ html[data-theme="dark"]  #themeBtn { color: #f5c542; }
   .side[hidden] { display: none; }
 
   .hero { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2.5rem; }
-  .pager { flex-direction: column; }
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager > span:empty { display: none; }
+  .pager a { justify-self: stretch; }
 }
 
 
@@ -2450,4 +2534,37 @@ html[data-theme="dark"]  #themeBtn { color: #f5c542; }
   font-size: .82rem;
   line-height: 1.45;
   opacity: .75;
+}
+
+
+
+
+
+
+
+/* ---------- sidebar ---------- */
+.side__sec { margin-bottom: 2px; }
+.side__toggle {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.side__toggle:hover { background: color-mix(in srgb, var(--sec) 8%, transparent); }
+.side__icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--sec); }
+.side__toggle .side__chev { margin-left: auto; }
+
+
+
+
+/* For images */
+.fig img {
+  display: block;
+  max-width: 100%;      /* never wider than the text column */
+  width: 36rem;         /* comfortable size for a diagram */
+  height: auto;         /* keep the proportions */
+  margin: 0 auto;       /* centre it */
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
 }
