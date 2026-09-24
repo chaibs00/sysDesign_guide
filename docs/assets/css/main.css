@@ -2654,3 +2654,396 @@ html[data-theme="dark"] .pager .next::before { background: var(--paper); }
 
 
 
+
+
+
+
+
+/* =========================================================================
+   Recommanded ressources card box 
+========================================================================= */
+
+.hero__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;            /* lets the svg shrink inside the hero grid */
+}
+.hero__side .schematic { width: 100%; height: auto; }
+
+/* ---- resources card ---------------------------------------------------- */
+
+.res-card {
+  --accent: var(--rose, #d0457a);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .95rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+/* a short dashed wire joins the card to the diagram above it,
+   so it reads as one more node in the system */
+.res-card::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: -1rem;
+  height: 1rem;
+  border-left: 1.5px dashed var(--line);
+}
+
+.res-card:hover,
+.res-card:focus-visible {
+  border-color: var(--accent);
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+.res-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.res-card__icon {
+  flex: none;
+  width: 2.75rem; height: 2.75rem;
+  padding: .45rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.res-card__body { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.res-card__body b {
+  font-family: "Space Grotesk", var(--ff-head, sans-serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.res-card__body span { font-size: .88rem; color: var(--muted); line-height: 1.4; }
+
+.res-card__arrow {
+  flex: none;
+  width: 1.1rem; height: 1.1rem;
+  margin-left: auto;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .2s ease, stroke .2s ease;
+}
+.res-card:hover .res-card__arrow { transform: translateX(3px); stroke: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .res-card, .res-card__arrow { transition: none; }
+  .res-card:hover { transform: none; }
+  .res-card:hover .res-card__arrow { transform: none; }
+}
+
+
+
+/* =========================================================================
+   resources.css — only for resources.html
+   Reuses main.css tokens (--surface, --line, --muted, --ff-mono, --c-*).
+   ========================================================================= */
+/* =========================================================================
+   resources.css — only for resources.html
+   Reuses main.css tokens: --surface, --line, --muted, --rose, --c-*.
+   ========================================================================= */
+
+.res-page {
+  --star: #f2b01e;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 6rem;
+}
+
+h1, h2, h3 { font-family: "Space Grotesk", var(--ff-head, sans-serif); }
+
+
+/* ---- 1. intro ---------------------------------------------------------- */
+
+.res-back {
+  display: inline-block;
+  font-size: .85rem;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+.res-back::before { content: "\2190\00a0"; }
+
+.res-head h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  margin: 0 0 .75rem;
+  color: var(--c-foundations, inherit);
+}
+.res-head p { color: var(--muted); max-width: 38rem; margin: 0; font-size: 1.05rem; }
+
+
+/* ---- 2. sticky jump bar ------------------------------------------------ */
+
+.res-jump {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; gap: .4rem;
+  margin: 2rem -1.25rem 0;
+  padding: .75rem 1.25rem;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--bg, #fff) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.res-jump a {
+  flex: none;
+  font-size: .85rem;
+  padding: .35rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.res-jump a:hover,
+.res-jump a:focus-visible { color: var(--rose); border-color: var(--rose); text-decoration: none; }
+
+
+/* ---- 3. blocks --------------------------------------------------------- */
+
+.res-block { margin-top: 4.5rem; scroll-margin-top: 4.5rem; }
+.res-block__head h2 { margin: 0 0 .3rem; font-size: 1.6rem; }
+.res-block__head p  { margin: 0; color: var(--muted); max-width: 40rem; }
+
+
+/* ---- 4. shared: covers, stars, levels ---------------------------------- */
+
+[data-shelf="sysdesign"]    { --tint: var(--c-data, #3b6fd8); }
+[data-shelf="architecture"] { --tint: var(--c-patterns, #8a5cc7); }
+
+.cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 2px 6px 6px 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tint, #555) 82%, #000);
+  box-shadow:
+    inset 5px 0 0 rgba(0,0,0,.2),         /* spine */
+    0 14px 24px -14px rgba(0,0,0,.55);
+}
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover__type {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 1rem .9rem .9rem 1.15rem;
+  color: #fff;
+}
+.cover__type b    { font-family: "Space Grotesk", sans-serif; font-size: 1.05rem; line-height: 1.2; }
+.cover__type span { font-size: .75rem; opacity: .8; }
+
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .55rem; }
+
+.stars { position: relative; display: inline-block; line-height: 0; }
+.stars svg { width: 1rem; height: 1rem; margin-right: 1px; }
+.stars__base svg { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.stars__fill {
+  position: absolute; inset: 0 auto 0 0;
+  overflow: hidden; white-space: nowrap;
+}
+.stars__fill svg { fill: var(--star); }
+.stars__num { font-size: .82rem; font-weight: 600; }
+
+.lvl {
+  display: inline-block;
+  font-size: .72rem; font-weight: 500;
+  padding: .12rem .55rem;
+  border-radius: 999px;
+}
+.lvl--beginner     { color: #1f8a5b; background: color-mix(in srgb, #1f8a5b 14%, transparent); }
+.lvl--intermediate { color: #b7791f; background: color-mix(in srgb, #b7791f 16%, transparent); }
+.lvl--advanced     { color: #c53030; background: color-mix(in srgb, #c53030 14%, transparent); }
+
+.by  { margin: .15rem 0 0; font-size: .82rem; color: var(--muted); }
+.why { margin: .6rem 0 0; font-size: .88rem; line-height: 1.5; }
+
+
+/* ---- 5. bookstore bar: topic chips + sort ------------------------------ */
+
+.store-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .75rem 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button {
+  font: inherit; font-size: .85rem;
+  padding: .4rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.chips button:hover { color: inherit; border-color: currentColor; }
+.chips button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--c-patterns, #8a5cc7);
+  border-color: var(--c-patterns, #8a5cc7);
+}
+.chips button:focus-visible,
+.sort select:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+.sort { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.sort select {
+  font: inherit; font-size: .85rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+}
+
+
+/* ---- 6. book cards (bookstore grid) ------------------------------------ */
+
+.store {
+  list-style: none; margin: 1.5rem 0 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 1rem;
+}
+
+.pick {
+  position: relative;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* tinted stage the cover stands on */
+.pick::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0;
+  height: 9rem;
+  background:
+    radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 70%),
+    color-mix(in srgb, var(--tint) 9%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.pick > * { position: relative; }
+
+.pick .cover {
+  width: 50%;
+  margin: 1.9rem auto 0;
+  transform: rotate(-2deg);
+  transition: transform .25s ease;
+}
+.pick:nth-child(3n+2) .cover { transform: rotate(1.5deg); }
+.pick:nth-child(3n)   .cover { transform: rotate(-1deg); }
+.pick:hover .cover { transform: rotate(0) translateY(-4px); }
+
+/* small, quiet topic tag in the corner */
+.pick__topic {
+  position: absolute; top: .6rem; left: .6rem; z-index: 1;
+  font-size: .64rem; font-weight: 500;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 30%, transparent);
+}
+
+.pick__body { padding: 1.1rem 1rem 1.15rem; }
+.pick__body h3 { margin: 0; font-size: .95rem; line-height: 1.25; }
+
+/* smaller type inside book cards */
+.pick .by   { font-size: .76rem; }
+.pick .meta { gap: .4rem; margin-top: .45rem; }
+.pick .stars svg { width: .85rem; height: .85rem; }
+.pick .stars__num { font-size: .76rem; }
+.pick .lvl  { font-size: .66rem; padding: .08rem .45rem; }
+.pick .why  { font-size: .8rem; line-height: 1.45; margin-top: .5rem; }
+.pick .cover__type { padding: .7rem .6rem .6rem .8rem; }
+.pick .cover__type b    { font-size: .8rem; }
+.pick .cover__type span { font-size: .62rem; }
+
+
+/* ---- 7. channels / reading / courses ------------------------------------ */
+
+.res-list {
+  list-style: none; margin: 1.5rem 0 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: .85rem;
+}
+
+#channels { --accent: #e0342b; }
+#reading  { --accent: var(--c-foundations, #2f8f83); }
+#courses  { --accent: var(--c-data, #3b6fd8); }
+
+.res {
+  display: flex; gap: .95rem; align-items: flex-start;
+  height: 100%;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  transition: border-color .2s ease;
+}
+.res:hover, .res:focus-visible { border-color: var(--accent); text-decoration: none; }
+
+.res__icon {
+  flex: none;
+  width: 2.6rem; height: 2.6rem;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.res__icon svg {
+  width: 1.35rem; height: 1.35rem;
+  fill: none; stroke: var(--accent); stroke-width: 1.7;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.res__icon svg .solid { fill: var(--accent); stroke: none; }
+
+.res__body { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1; }
+.res__top  { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.res__top b { font-size: .98rem; }
+.res__tag {
+  font-size: .68rem; font-weight: 500;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.res__who { font-size: .8rem; color: var(--muted); }
+.res__why { font-size: .87rem; line-height: 1.45; margin-top: .3rem; }
+
+.res__go {
+  flex: none;
+  width: 1rem; height: 1rem;
+  fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round;
+  transition: transform .2s ease, stroke .2s ease;
+}
+.res:hover .res__go { stroke: var(--accent); transform: translate(2px, -2px); }
+
+
+/* ---- 8. small screens + reduced motion --------------------------------- */
+
+@media (max-width: 560px) {
+  .store { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+  .pick .cover { width: 58%; }
+  .store-bar { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick .cover, .res, .res__go { transition: none; }
+  .pick .cover, .pick:nth-child(n) .cover, .pick:hover .cover,
+  .res:hover .res__go { transform: none; }
+}
