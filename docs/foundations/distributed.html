@@ -18,58 +18,59 @@
     <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
     <article class="prose">
 
-<h1>Scaling From One Server</h1>
+<h1 style="color: var(--c-foundations);">Scaling From One Server</h1>
 
-<p class="lede">Every large system started as one machine. This page follows how
-it grows, step by step. Each new piece appears because something broke, not
-because it looked good on a diagram.</p>
+<p class="lede">Every large system starts somewhere. Usually, it starts with one machine running the application and its data.</p>
 
 
 <!-- 1 -->
-<h2 id="one-server">1. Everything on one server</h2>
+<h2 id="one-server">1. Everything Runs on one server</h2>
 
-<p>At the start there is one machine. It runs the application, the database and
-the files, and users talk to it directly.</p>
+<p>At the beginning, <b>one machine does everything</b>. It runs the <b>application</b>, the <b>database</b>, and <b>stores the files</b>. Users connect directly to it.</p>
 
-<div class="arch" aria-label="One server running the application, database and storage">
-  <div class="node user">Users</div>
-  <div class="link"></div>
-  <div class="server-box">
-    <span class="server-label">Server</span>
-    <div class="parts">
-      <div class="part">Application</div>
-      <div class="part">Database</div>
-      <div class="part">Storage</div>
-    </div>
-  </div>
-</div>
+<figure class="fig">
+  <img src="../assets/img/foundations/one_server.png"
+       alt="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning."
+       width="1200" height="800" loading="lazy">
+  <figcaption></figcaption>
+</figure>
 
-<p>This is a perfectly good design. It is cheap, there is nothing to coordinate,
-you deploy by copying files onto one box, and debugging means reading one log.
-Most projects never need anything more.</p>
 
-<p>The weakness is in the same sentence: everything depends on that one machine.</p>
+
+<p>This is a perfectly reasonable design for a <strong>small system</strong>. 
+  It is <strong>cheap, simple to deploy, and easy to debug</strong>: there is only one machine, one environment, 
+  and one place to look when something goes wrong.</p>
+
+
 
 
 <!-- 2 -->
 <h2 id="limits">2. When one server isn't enough</h2>
 
-<p>As traffic grows, the machine runs into physical limits. Any of its resources
-can be the first to run out:</p>
+<p>As traffic grows, the server eventually reaches a limit :</p>
+<ul class="ticks">
+  <li><b>CPU</b> — requests wait while the processor is busy.</li>
+  <li><b>RAM</b> — applications and databases compete for memory.</li>
+  <li><b>Storage</b> — disks can fill up or become too slow.</li>
+  <li><b>Network</b> — the connection can become saturated.</li>
+  <li><b>Connections</b> — the server can run out of connections it can handle.</li>
+</ul>
 
-<div class="limits">
-  <div class="limit"><b>CPU</b><span>Requests queue while the processor is busy, so every response gets slower.</span></div>
-  <div class="limit"><b>RAM</b><span>The app and the database compete for memory, and the system starts swapping to disk.</span></div>
-  <div class="limit"><b>Storage</b><span>The disk fills up, or is too slow for the reads and writes coming in.</span></div>
-  <div class="limit"><b>Network</b><span>The connection saturates and traffic waits, however idle the CPU is.</span></div>
-  <div class="limit"><b>Connections</b><span>More requests arrive than the server can accept, and some are refused.</span></div>
-</div>
+<figure class="fig">
+  <img src="../assets/img/foundations/distributed.jpg"
+       alt="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning."
+       width="1200" height="800" loading="lazy">
+  <figcaption></figcaption>
+</figure>
+
+
+
+
+
+
 
 <div class="note">
-  <p><b>Single point of failure.</b> Running out of resources is the slow problem.
-  The sharp one is that if this one machine crashes, loses power or gets a bad
-  deploy, nothing else can serve users. The whole product is down until that box
-  comes back.</p>
+  <p><b>If this machine crashes, there is no other machine to take over. The whole application goes down.</p>
 </div>
 
 
@@ -83,116 +84,114 @@ can be the first to run out:</p>
 <!-- 3 -->
 <h2 id="two-ways">3. Two ways to scale</h2>
 
-<p>When one machine is not enough, there are only two directions to go: make the
-machine <b>bigger</b>, or add <b>more machines</b>. Almost every scaling decision
-in this guide is a version of this choice.</p>
+<p>When one machine is no longer enough, there are two basic choices: <b>scale up</b> (make the machine bigger) or <b>scale out</b> (add more machines).</p>
 
 <figure class="fig">
-  <img src="../assets/img/scaling.png"
-       alt="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning."
-       width="1200" height="800" loading="lazy">
+  <img src="../assets/img/foundations/scaling.png"
+    alt="Diagram showing the two ways to scale: scaling up (adding more resources to one machine) and scaling out (adding more machines)."
+    width="1800" height="1800" loading="lazy">
   <figcaption></figcaption>
 </figure>
 
 <h3>Scale up</h3>
 
-<p>The first reaction is usually to buy a bigger machine. It is attractive
-because nothing in your code changes: the application still talks to one
-database on one machine, and there is no new component to run.</p>
+<p>Scaling up means giving the existing machine more resources: more CPU, more RAM, faster storage, and so on.
 
-<p>But it runs out in two ways. There is a <b>ceiling</b>: you cannot buy an
-infinitely large machine, and the price climbs much faster than the performance.
-And however big it gets, it is still <b>one machine</b>, so the single point of
-failure is exactly where it was.</p>
+The advantage is simplicity. The application architecture does not have to change. It is still one application talking to one database on one machine.
+
+But this approach has a limit. A machine can only get so large, and the cost of adding more resources eventually becomes difficult to justify.
+
+More importantly, it is still one machine. If it fails, the application still has nowhere else to go.</p>
 
 <h3>Scale out</h3>
 
-<p>The other answer is to stop growing one machine and add more of them. There
-is no real ceiling, since you can keep adding servers, and losing one no longer
-takes the whole system down.</p>
+<p>Scaling out means adding more machines instead of making one machine larger.
 
-<p>The price is coordination. Traffic now has to be shared between machines,
-and the machines have to work together. The rest of this page, and most of this
-guide, is about paying that price well.</p>
+This gives the system more capacity and allows work to be distributed across multiple machines. Losing one machine also does not necessarily mean losing the entire application.
+
+But now there is a new problem:
+
+How do users' requests reach the right machine?
+
+Before solving that, it is often useful to separate the application and database so they can be managed independently.</p>
 
 
 
 <div class="note">
-  <p><b>A small step first: split the jobs.</b> Before adding machines, teams
-  usually move the database onto its own server. Each machine can then be sized
-  for its job (memory and fast disks for the database, CPU for the app), a heavy
-  query no longer starves the web server, and the two can be scaled separately.
-  That separation is what makes scaling out possible.</p>
+  <p><b>A small step first: split the jobs.</b>Instead of running everything on the same machine, teams often move the database to its own server. The application and database can then be sized and scaled independently.</p>
 </div>
+
+
 
 
 <!-- 4 -->
 <h2 id="load-balancer">4. Scale out: the load balancer</h2>
 
-<p>With several application servers, something has to decide which one receives
-each request. That is the job of a <b>load balancer</b>. It sits in front of the
-servers as the single address users talk to, and spreads requests across the
-machines behind it.</p>
+<p>With several application servers, users need a single entry point that can distribute their requests.
+That is the job of a load balancer.
+It sits in front of the application servers and decides where each request should go.The simplest strategy is round robin:</p>
 
 <!-- Replace the src with your scale-out image -->
 <figure class="fig">
-  <img src="../assets/img/scale-out.png"
+  <img src="../assets/img/foundations/load.png"
        alt="Users send requests to a load balancer, which spreads them across three application servers."
        width="1200" height="800" loading="lazy">
-  <figcaption>One address for users, several servers behind it.</figcaption>
 </figure>
 
-<p>The simplest strategy is <b>round robin</b>: first request to App 1, next to
-App 2, next to App 3, then back to the start.</p>
+<p>The load balancer can also perform health checks. If one server stops responding, it can stop sending requests to that server while the others continue serving traffic.
 
-<p>The load balancer also runs <b>health checks</b>. It regularly asks each
-server whether it is still answering, and stops sending traffic to one that
-isn't. That is what turns three machines into a system that survives losing one
-of them.</p>
+We now have multiple application servers behind one entry point.
+
+But this introduces another requirement:
+
+Any server should be able to handle any request.</p>
+
+
 
 
 <!-- 5 -->
 <h2 id="stateless">5. Stateless application servers</h2>
 
-<p>Spreading requests only works if any server can handle any request. That
-breaks as soon as a server remembers something about a user in its own memory.</p>
+<p>Imagine a user logs in and the application stores their session only in App 1.
 
-<div class="eg">
-  <span class="eg__tag">example</span>
-  <p>A user logs in and the load balancer sends them to App 1, which keeps the
-  session in local memory. Their next click lands on App 3, which knows nothing
-  about them. The user is asked to log in again, on a site they never left.</p>
-</div>
+Their next request might go to App 3. App 3 does not have that session, so the user appears to be logged out.
 
-<p>The fix is to keep application servers <b>stateless</b>: a server holds
-nothing between requests that another server would need. Anything shared, such
-as sessions, uploaded files and user data, lives outside the application
-servers, in the database or another shared store. Every machine becomes
-interchangeable, so you can add or remove them freely.</p>
+The load balancer is working correctly. The problem is that the application servers do not share their state.
+
+The solution is to keep the application servers stateless.
+
+A server should not keep information in its own memory if another server needs that information later. Shared data such as sessions, uploaded files, and persistent user data should live in a database or another shared store.
+
+Now the servers are interchangeable: a request can go to any of them.</p>
+
+<figure class="fig">
+  <img src="../assets/img/foundations/stateless.png"
+       alt="Users send requests to a load balancer, which spreads them across three application servers."
+       width="1200" height="800" loading="lazy">
+</figure>
 
 
 <!-- 6 -->
 <h2 id="db-bottleneck">6. The database becomes the bottleneck</h2>
 
-<p>The application layer now scales by adding machines. But all of those
-machines read and write the same database.</p>
+<p>6. The database becomes the bottleneck
 
-<div class="arch lb-arch" aria-label="Users to a load balancer, three application servers, all pointing to one database">
-  <div class="node user">Users</div>
-  <div class="link"></div>
-  <div class="node lb">Load balancer</div>
-  <div class="fan">
-    <div class="node">App 1</div>
-    <div class="node">App 2</div>
-    <div class="node">App 3</div>
-  </div>
-  <div class="link"></div>
-  <div class="node db-hot">Database</div>
-</div>
+The application layer can now scale horizontally, but all application servers still depend on the same database.
 
-<p>The pressure has moved, not disappeared. Ten application servers means ten
-servers sending queries to the same machine, and that machine is now the limit.
-It is also the single point of failure you thought you had removed.</p>
+The bottleneck has simply moved.
+
+Ten application servers can send queries to one database, but that database still has finite CPU, memory, storage, and connection capacity.
+
+It is also once again a potential single point of failure.
+
+Common ways to handle this include:
+
+Read replicas: copies of the database handle read traffic.
+Caching: frequently requested data is served from memory.
+Database scaling: give the database more resources or tune its workload.
+Sharding: split the data across multiple databases.
+
+These are different solutions to different database workloads, and we will cover them later in the guide.</p>
 
 <p>There are several ways out, each covered later in the guide:</p>
 
@@ -204,27 +203,42 @@ It is also the single point of failure you thought you had removed.</p>
 </ul>
 
 
+<figure class="fig">
+  <img src="../assets/img/foundations/scale_db.png"
+       alt="Users send requests to a load balancer, which spreads them across three application servers."
+       width="1200" height="800" loading="lazy">
+</figure>
+
+
 <!-- 7 -->
 <h2 id="distributed">7. From one server to a distributed system</h2>
 
-<p>Look at what the architecture has become: several machines, in different
-roles, working together over a network to serve one application. That is a
-<b>distributed system</b>.</p>
+<p>At this point, the system is no longer one machine.
 
-<p>Getting here solved the problems of section 2, and brought a new set of them
-that cannot happen on a single machine:</p>
+It contains multiple machines with different roles, communicating over a network to serve the same application.
 
-<div class="limits">
-  <div class="limit"><b>Network failures</b><span>Messages between machines can be lost, delayed or duplicated.</span></div>
-  <div class="limit"><b>Latency</b><span>A call to another machine is far slower than a call inside one.</span></div>
-  <div class="limit"><b>Partial failure</b><span>One part is down while the rest keeps running, so the system is neither fully up nor fully down.</span></div>
-  <div class="limit"><b>Consistency</b><span>Copies of the same data on different machines can disagree.</span></div>
-  <div class="limit"><b>Coordination</b><span>Machines have to agree on who does what, and who is in charge.</span></div>
-</div>
+This is a distributed system.
 
-<p>Nearly every topic in the rest of this guide exists to deal with one of these
-five. The next pages start with how to estimate the scale you are designing for,
-and what happens to availability once there are many machines that can fail.</p>
+The important change is that the network is now part of the system.
+
+On one machine, a function call happens inside the same computer. Between machines, communication can fail, become slow, or arrive more than once.
+
+That creates problems such as:
+
+Network failures — messages can be lost or delayed.
+Latency — communicating with another machine takes time.
+Partial failure — one component can fail while the rest keeps running.
+Consistency — copies of data can temporarily disagree.
+Coordination — machines need to agree on what should happen.
+
+These problems are the reason distributed systems require many of the building blocks discussed in the rest of this guide.</p>
+
+
+<figure class="fig">
+  <img src="../assets/img/foundations/distributed_2.png"
+       alt="Users send requests to a load balancer, which spreads them across three application servers."
+       width="1200" height="800" loading="lazy">
+</figure>
 
 
 <!-- 8 -->
