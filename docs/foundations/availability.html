@@ -1,214 +1,353 @@
+
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Performance and Availability</title>
-<meta name="description" content="The numbers that describe how good a system is — latency, throughput, uptime, the nines, and redundancy.">
+
+<meta name="description"
+      content="The main metrics used to describe system performance, availability, and reliability.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet">
+
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 </head>
+
 <body>
+
 <div class="shell">
+
   <nav class="side" aria-label="Guide sections"></nav>
+
   <main class="main">
-    <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
+
+    <p class="crumb">
+      <a href="../index.html">home</a> / Foundations
+    </p>
+
     <article class="prose">
 
-<h1>Performance and Availability</h1>
+      <h1 style="color: var(--c-foundations);">
+        Performance and Availability
+      </h1>
 
-<p class="lede">Two questions decide whether a system is any good: how fast does
-it answer, and is it answering at all.</p>
-
-
-<h2>1. Two different qualities</h2>
-
-<p>Performance and availability are easy to confuse because both sound like
-"the site is working". They fail in different ways.</p>
-
-<div class="limits">
-  <div class="limit"><b>Performance</b><span>The system responds, and how long it takes. Measured in milliseconds and requests per second.</span></div>
-  <div class="limit"><b>Availability</b><span>The system responds at all. Measured as a percentage of time it is up.</span></div>
-</div>
-
-<p>A system can be fast and unavailable — it answers in 40 ms, when it is not
-down for two hours a month. It can be available and unusable — it never goes
-down, and every page takes nine seconds. Both are failures, and you have to
-design for both.</p>
+      <p class="lede">
+        A system needs to be fast enough, available when users need it,
+        and reliable when it responds.
+      </p>
 
 
-<h2>2. Latency and throughput</h2>
+      <!-- 1 -->
+      <h2 id="performance-availability">
+        Performance and availability
+      </h2>
 
-<p>Performance splits into two numbers that are often traded against each
-other.</p>
+      <p>
+        These describe different aspects of a system:
+      </p>
 
-<div class="limits">
-  <div class="limit"><b>Latency</b><span>How long one request takes, from sending it to getting the answer.</span></div>
-  <div class="limit"><b>Throughput</b><span>How many requests the system finishes per second.</span></div>
-</div>
+      <div class="limits">
 
-<p>Improving one can hurt the other. Batching work raises throughput because the
-machine does less repeated setup, but every request now waits for the batch to
-fill, so latency goes up. Which one you optimise depends on the product: a
-checkout page cares about latency, a nightly report job cares about throughput.</p>
+        <div class="limit">
+          <b>Performance</b>
+          <span>
+            How quickly the system responds and how much work it can handle.
+          </span>
+        </div>
 
-<p>The <a href="cap.html">CAP Theorem</a> page has the latency numbers worth
-memorising — how long a memory read, a disk read and a round trip across the
-world actually cost.</p>
+        <div class="limit">
+          <b>Availability</b>
+          <span>
+            How often the system is available and able to respond.
+          </span>
+        </div>
+
+      </div>
+
+      <p>
+        A system can be fast but unavailable, or available but very slow.
+        Good system design considers both.
+      </p>
 
 
-<h2>3. Averages hide the problem</h2>
+      <!-- 2 -->
+      <h2 id="latency-throughput">
+        Latency and throughput
+      </h2>
 
-<p>An average response time of 200 ms sounds fine. It can still mean that one
-user in a hundred is waiting four seconds, and those are often your most active
-users, with the most data to load.</p>
+      <div class="limits">
 
-<p>This is why performance is reported in percentiles instead:</p>
+        <div class="limit">
+          <b>Latency</b>
+          <span>
+            How long one request takes to complete.
+          </span>
+        </div>
+
+        <div class="limit">
+          <b>Throughput</b>
+          <span>
+            How many requests the system can handle per second.
+          </span>
+        </div>
+
+      </div>
+
+      <p>
+        They measure different things. A system can handle many requests
+        per second while individual requests are still slow.
+      </p>
+
+      <div class="eg">
+        <span class="eg-tag">example</span>
+
+        <p>
+          A system processing <b>1,000 requests per second</b> has high
+          throughput. If each request takes <b>3 seconds</b>, its latency
+          is still high.
+        </p>
+
+      </div>
+
+
+      <!-- 3 -->
+      <h2 id="percentiles">
+        Why averages are not enough
+      </h2>
+
+      <p>
+        Average latency can hide slow requests. This is why latency is
+        often measured using <b>percentiles</b>.
+      </p>
+
+      <table class="tbl">
+
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <td><b>p50</b></td>
+            <td>
+              50% of requests are faster than this.
+            </td>
+          </tr>
+
+          <tr>
+            <td><b>p95</b></td>
+            <td>
+              95% of requests are faster than this.
+            </td>
+          </tr>
+
+          <tr>
+            <td><b>p99</b></td>
+            <td>
+              99% of requests are faster than this.
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <p>
+        For example, a <b>p99 latency of 500 ms</b> means that 99% of
+        requests finish within 500 ms, while the slowest 1% take longer.
+      </p>
+
+
+      <!-- 4 -->
+      <h2 id="availability">
+        Availability
+      </h2>
+
+      <p>
+        Availability is the percentage of time a system is working and
+        available to users.
+      </p>
+
+      <table class="tbl">
+
+        <thead>
+          <tr>
+            <th>Availability</th>
+            <th>Approx. downtime per year</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <td>99%</td>
+            <td>3.65 days</td>
+          </tr>
+
+          <tr>
+            <td>99.9%</td>
+            <td>8.8 hours</td>
+          </tr>
+
+          <tr>
+            <td>99.99%</td>
+            <td>53 minutes</td>
+          </tr>
+
+          <tr>
+            <td>99.999%</td>
+            <td>5.3 minutes</td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <p>
+        These are often called <b>the nines</b>. Each additional nine
+        means much less allowed downtime.
+      </p>
+
+
+      <!-- 5 -->
+      <h2 id="redundancy">
+        Single points of failure
+      </h2>
+
+      <p>
+        A <b>single point of failure (SPOF)</b> is a component whose failure
+        can bring down the whole system.
+      </p>
+
+      <div class="note">
+
+        <p>
+          If the system has only one database and that database fails,
+          the application may stop working.
+        </p>
+
+      </div>
+
+      <p>
+        A common way to reduce this risk is <b>redundancy</b>: have another
+        component ready to take over when one fails.
+      </p>
+
+      <p>
+        This is one reason systems use multiple application servers,
+        database replicas, and redundant infrastructure.
+      </p>
+
+
+      <!-- 6 -->
+      <h2 id="reliability">
+        Availability vs reliability
+      </h2>
+
+      <p>
+        Availability and reliability are related, but they are not the same.
+      </p>
+
+      <div class="limits">
+
+        <div class="limit">
+          <b>Availability</b>
+          <span>
+            Is the system available to respond?
+          </span>
+        </div>
+
+        <div class="limit">
+          <b>Reliability</b>
+          <span>
+            Does the system work correctly when it responds?
+          </span>
+        </div>
+
+      </div>
+
+      <div class="eg">
+
+        <span class="eg-tag">example</span>
+
+        <p>
+          A payment service can respond to every request but sometimes
+          process the payment incorrectly. It is available, but not fully
+          reliable.
+        </p>
+
+      </div>
+
+
+      <h2 id="sli-slo-sla">SLI, SLO and SLA</h2>
+
+<p>
+  These terms describe how a service's performance and availability are
+  measured and what level of service is expected.
+</p>
 
 <table class="tbl">
-  <thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>Meaning</th>
+      <th>What it tells us</th>
+    </tr>
+  </thead>
   <tbody>
-    <tr><td>p50</td><td>Half of requests are faster than this. The typical experience.</td></tr>
-    <tr><td>p95</td><td>95% are faster. The experience of your slower requests.</td></tr>
-    <tr><td>p99</td><td>99% are faster. The worst 1%, where the real problems hide.</td></tr>
+    <tr>
+      <td><strong>SLI</strong></td>
+      <td>Service Level Indicator</td>
+      <td>A metric that measures the actual performance of a service.</td>
+    </tr>
+    <tr>
+      <td><strong>SLO</strong></td>
+      <td>Service Level Objective</td>
+      <td>The target value we want the service to achieve.</td>
+    </tr>
+    <tr>
+      <td><strong>SLA</strong></td>
+      <td>Service Level Agreement</td>
+      <td>A formal commitment between a service provider and its customers.</td>
+    </tr>
   </tbody>
 </table>
-
-<p>Teams set targets on p95 or p99, not on the average, because the average can
-be comfortable while a visible slice of users is having a bad time.</p>
-
-
-<h2>4. Availability and the nines</h2>
-
-<p>Availability is the share of time the system is working, written as a
-percentage. It gets talked about in "nines" — the number of nines in that
-percentage — because each extra nine is ten times less downtime.</p>
-
-<table class="tbl nines">
-  <thead><tr><th>Availability</th><th>Name</th><th>Downtime per year</th><th>Per day</th></tr></thead>
-  <tbody>
-    <tr><td>99%</td><td>two nines</td><td>3.65 days</td><td>14 minutes</td></tr>
-    <tr><td>99.9%</td><td>three nines</td><td>8.8 hours</td><td>86 seconds</td></tr>
-    <tr class="hot"><td>99.99%</td><td>four nines</td><td>53 minutes</td><td>8.6 seconds</td></tr>
-    <tr><td>99.999%</td><td>five nines</td><td>5.3 minutes</td><td>0.9 seconds</td></tr>
-  </tbody>
-</table>
-
-<p>The distance between the rows is the point. 99% sounds respectable until you
-read it as most of a week offline. And five nines means that if a machine dies
-at 3 a.m., the system must recover before anyone could finish reading the alert
-— which no human process can do, so it has to be automatic.</p>
-
-<div class="note">
-  <p><b>Each nine costs much more than the last.</b> Going from 99% to 99.9% is
-  mostly good practice — health checks, a second server, faster deploys. Going
-  from 99.99% to 99.999% means redundant everything, multiple data centres, and
-  automatic failover tested regularly. Choose the number the product actually
-  needs: a bank and a hobby blog do not belong on the same row.</p>
-</div>
-
-
-<h2>5. Single points of failure</h2>
-
-<p>Availability is decided by the weakest part. If any one component can take the
-whole system down when it fails, that component is a <b>single point of
-failure</b>, and no amount of redundancy elsewhere rescues you.</p>
-
-<div class="spof">
-  <div class="spof-col bad">
-    <h4>One of everything</h4>
-    <div class="spof-chain">
-      <div class="node">Load balancer</div>
-      <div class="link"></div>
-      <div class="node">App server</div>
-      <div class="link"></div>
-      <div class="node fail">Database</div>
-    </div>
-    <p class="scale-note">Every box is a single point of failure. The database
-    dies, the system dies.</p>
-  </div>
-
-  <div class="spof-col good">
-    <h4>Redundant</h4>
-    <div class="spof-chain">
-      <div class="pair"><div class="node">LB</div><div class="node dim">LB</div></div>
-      <div class="link"></div>
-      <div class="pair"><div class="node">App</div><div class="node">App</div></div>
-      <div class="link"></div>
-      <div class="pair"><div class="node">Primary</div><div class="node dim">Replica</div></div>
-    </div>
-    <p class="scale-note">Every layer has a spare. One failure degrades the
-    system instead of stopping it.</p>
-  </div>
-</div>
-
-<p>Redundancy is the cure, and it is the reason horizontal scaling from the
-<a href="distributed.html">previous page</a> matters for more than throughput.
-Adding machines is how you get both capacity and survival.</p>
-
-<p>Two numbers describe how a system deals with failure:
-<b>MTBF</b>, the mean time between failures — how often something breaks; and
-<b>MTTR</b>, the mean time to recovery — how long it takes to come back. You
-improve availability by pushing either one, and in practice recovering fast is
-usually cheaper than never failing.</p>
-
-
-<h2>6. Availability is not reliability</h2>
-
-<p>A system is <b>available</b> if it answers. It is <b>reliable</b> if it
-answers correctly.</p>
 
 <div class="eg">
-  <span class="eg-tag">example</span>
-  <p>A payment service responds to every request within 50 ms and has not been
-  down in a year. It also silently drops one payment in a thousand. It is
-  perfectly available and completely unreliable, and the second problem is much
-  worse than an hour of downtime.</p>
+  <strong>Example:</strong>
+  An SLI could measure the percentage of successful requests.
+  The SLO might require 99.9% of requests to succeed.
+  An SLA can turn such targets into a formal commitment to customers.
 </div>
 
-<p>An unavailable system tells you it has a problem. An unreliable one does not,
-which is why correctness is worth more than uptime when you have to choose.</p>
+     
 
 
-<h2>7. Putting numbers on it</h2>
-
-<p>These qualities get written down as targets rather than hopes:</p>
-
-<table class="tbl">
-  <thead><tr><th>Term</th><th>What it is</th></tr></thead>
-  <tbody>
-    <tr><td>SLI</td><td>The measurement itself — "p99 latency was 240 ms this week".</td></tr>
-    <tr><td>SLO</td><td>The internal target — "p99 latency stays under 300 ms".</td></tr>
-    <tr><td>SLA</td><td>The promise to customers, usually with money attached if it is missed.</td></tr>
-  </tbody>
-</table>
-
-<p>Design work starts from these numbers. "Fast" and "always up" are not
-requirements — 99.9% availability and a p99 under 300 ms are, and they tell you
-how many machines, how much redundancy, and how much it will cost.</p>
-
-
-<h2>Recap</h2>
-
-<table class="tbl">
-  <thead><tr><th>Question</th><th>Measured by</th></tr></thead>
-  <tbody>
-    <tr><td>How long does one request take?</td><td>Latency, reported as p50, p95, p99</td></tr>
-    <tr><td>How many requests can we handle?</td><td>Throughput, in requests per second</td></tr>
-    <tr><td>How often are we up?</td><td>Availability, in nines</td></tr>
-    <tr><td>How fast do we recover?</td><td>MTTR</td></tr>
-    <tr><td>Are the answers correct?</td><td>Reliability</td></tr>
-  </tbody>
-</table>
 
     </article>
+
+    <nav data-pager aria-label="Previous and next page"></nav>
+
   </main>
+
+  <aside class="toc"></aside>
+
 </div>
-<script src="../assets/js/site.js"></script>
+
 <script src="../assets/js/nav.js"></script>
 <script src="../assets/js/app.js"></script>
+
 </body>
 </html>
+

@@ -1,263 +1,207 @@
+
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estimating Scale</title>
-<meta name="description" content="Back-of-the-envelope math — turning users into requests per second, storage and bandwidth before you design anything.">
+<meta name="description" content="How rough estimates help you understand the scale of a system before choosing its architecture.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/main.css">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 </head>
+
 <body>
 <div class="shell">
+
   <nav class="side" aria-label="Guide sections"></nav>
+
   <main class="main">
     <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
+
     <article class="prose">
 
-<h1>Estimating Scale</h1>
+      <h1 style="color: var(--c-foundations);">Estimating Scale</h1>
 
-<p class="lede">Rough numbers, worked out in a minute, that tell you what kind of
-system you are actually designing.</p>
-
-
-<h2>1. Why estimate</h2>
-
-<p>The previous page showed a system growing from one server to many. Estimation
-is how you find out where on that path you are standing before you draw
-anything.</p>
-
-<p>Ten requests per second and a hundred thousand requests per second are the
-same product with completely different architectures. The first one runs happily
-on a single machine. The second needs load balancing, caching, replicas and a
-plan for what happens when a machine dies. You cannot choose between them by
-instinct — but two lines of arithmetic will tell you.</p>
-
-<div class="note">
-  <p><b>Aim for the order of magnitude, not the answer.</b> The goal is to know
-  whether you are dealing with hundreds, thousands or millions. Round everything
-  to numbers you can multiply in your head. An estimate that is twice off still
-  points at the right design; one you never finished because the arithmetic got
-  hard points at nothing.</p>
-</div>
+      <p class="lede">
+        Before choosing an architecture, get a rough idea of how much traffic,
+        storage, and bandwidth the system needs.
+      </p>
 
 
-<h2>2. The numbers worth knowing</h2>
+      <!-- 1 -->
+      <h2 id="why-estimate">Why estimate?</h2>
 
-<p>Almost every estimate is built from the same handful of facts.</p>
+      <p>
+        A system handling <b>100 requests per second</b> has very different
+        requirements from one handling <b>100,000 requests per second</b>.
+      </p>
 
-<table class="tbl">
-  <thead><tr><th>Quantity</th><th>Value</th><th>Rounded to</th></tr></thead>
-  <tbody>
-    <tr><td>2<sup>10</sup> bytes</td><td>1 KB</td><td>a thousand</td></tr>
-    <tr><td>2<sup>20</sup> bytes</td><td>1 MB</td><td>a million</td></tr>
-    <tr><td>2<sup>30</sup> bytes</td><td>1 GB</td><td>a billion</td></tr>
-    <tr><td>2<sup>40</sup> bytes</td><td>1 TB</td><td>a trillion</td></tr>
-    <tr><td>Seconds in a day</td><td>86,400</td><td><b>100,000</b></td></tr>
-    <tr><td>Days in a year</td><td>365</td><td>400</td></tr>
-  </tbody>
-</table>
+      <p>
+        Rough estimates help you understand the scale of the system and avoid
+        adding unnecessary components.
+      </p>
 
-<p>The rounding on the last two is what makes this work in your head. A day has
-about 100,000 seconds, so dividing a daily total by 100,000 gives you a per
-second rate immediately.</p>
-
-<p>You also need a rough sense of how big things are:</p>
-
-<div class="limits">
-  <div class="limit"><b>1 character</b><span>1 byte, so a typical name or short field is tens of bytes.</span></div>
-  <div class="limit"><b>A database row</b><span>A few hundred bytes to about 1 KB for typical records.</span></div>
-  <div class="limit"><b>A JSON response</b><span>Usually a few KB, and tens of KB for a listing page.</span></div>
-  <div class="limit"><b>A photo</b><span>Around 200 KB compressed for the web, a few MB from a camera.</span></div>
-  <div class="limit"><b>A minute of video</b><span>Roughly 50 MB at ordinary streaming quality.</span></div>
-</div>
+      <div class="note">
+        <p>
+          The goal is not an exact number. <b>Order of magnitude is enough.</b>
+          You mainly want to know whether you are dealing with thousands,
+          millions, or billions.
+        </p>
+      </div>
 
 
-<h2>3. Users to requests per second</h2>
+      <!-- 2 -->
+      <h2 id="requests">Requests per second</h2>
 
-<p>Start from daily active users, decide how many actions each one performs, and
-divide by the seconds in a day.</p>
+      <p>
+        Start with the number of users and how often they use the system.
+      </p>
 
-<div class="formula">
-  <div class="f-line"><b>QPS</b> = daily active users × actions per user ÷ 100,000</div>
-  <div class="f-line"><b>Peak QPS</b> = QPS × 2 or × 3</div>
-</div>
+      <div class="formula">
+        <div class="f-line">
+          <b>QPS</b> = users × requests per user ÷ seconds per day
+        </div>
+      </div>
 
-<p>QPS means queries per second — how many requests the system handles at a given
-moment.</p>
+      <p>
+        For quick estimation, use about <b>100,000 seconds per day</b>.
+      </p>
 
-<p>The peak multiplier matters more than it looks. Traffic is never spread evenly
-across the day: people order dinner in the evening, check social feeds in the
-morning, and sleep for eight hours. If you size the system for the average, it
-will be overloaded exactly when it is being used most. Sizing for two to three
-times the average covers the busy hours of ordinary days.</p>
+      <div class="eg">
+        <span class="eg-tag">example</span>
 
+        <p>
+          1 million users, making 10 requests each:
+        </p>
 
-<h2>4. Storage</h2>
+        <p>
+          <b>1,000,000 × 10 = 10,000,000 requests/day</b>
+        </p>
 
-<p>Storage is the same shape of calculation, run over time instead of over a
-second.</p>
+        <p>
+          10,000,000 ÷ 100,000 ≈ <b>100 QPS</b>
+        </p>
+      </div>
 
-<div class="formula">
-  <div class="f-line"><b>Per day</b> = size per record × records per day</div>
-  <div class="f-line"><b>Total</b> = per day × days kept × copies</div>
-</div>
-
-<p>Two things are easy to forget here. Data usually stays, so a small daily
-number becomes a large yearly one. And the database is normally replicated, so
-whatever you store is kept two or three times over. Multiplying by three at the
-end is a safe default.</p>
-
-
-<h2>5. Bandwidth</h2>
-
-<div class="formula">
-  <div class="f-line"><b>Bandwidth</b> = QPS × average response size</div>
-</div>
-
-<p>For text responses this is rarely the constraint — a few KB per request stays
-comfortably within an ordinary network connection. It becomes the deciding
-number as soon as images, files or video are involved, because a single response
-is then thousands of times larger. That difference is the whole reason CDNs
-exist.</p>
+      <p>
+        Traffic is not evenly distributed, so also think about
+        <b>peak traffic</b>. A system might handle 100 QPS on average but
+        300 QPS during busy periods.
+      </p>
 
 
-<h2>6. A worked example</h2>
+      <!-- 3 -->
+      <h2 id="storage">Storage</h2>
 
-<p>Take the food delivery app used elsewhere in this guide, and size it.</p>
+      <p>
+        Storage depends on how much data is created and how long you keep it.
+      </p>
 
-<div class="eg">
-  <span class="eg-tag">assumptions</span>
-  <p>1 million daily active users. Each one performs about 10 actions a day —
-  opening the app, browsing restaurants, searching. Roughly 10% of them place an
-  order, so 100,000 orders a day. An order record is about 1 KB. An average
-  response is about 20 KB. Orders are kept for 3 years, and the database is
-  replicated 3 times.</p>
-</div>
+      <div class="formula">
+        <div class="f-line">
+          <b>Storage</b> = data per record × records × retention period
+        </div>
+      </div>
 
-<p><b>Requests.</b> 1,000,000 × 10 = 10 million requests a day. Divided by
-100,000 seconds, that is <b>100 QPS</b> on average, and <b>200–300 QPS</b> at
-peak.</p>
+      <div class="eg">
+        <span class="eg-tag">example</span>
 
-<p><b>Storage.</b> 100,000 orders × 1 KB = 100 MB a day. Over 3 years that is
-about 100 MB × 1,000 days = 100 GB, and with 3 copies, roughly <b>300 GB</b>.</p>
+        <p>
+          100,000 records per day, with each record around 1 KB:
+        </p>
 
-<p><b>Bandwidth.</b> 200 QPS × 20 KB = about <b>4 MB per second</b> at peak, or
-roughly 32 Mbps.</p>
+        <p>
+          <b>100,000 × 1 KB = 100 MB/day</b>
+        </p>
 
-<div class="note">
-  <p><b>What the numbers say.</b> A few hundred QPS is modest — a handful of
-  application servers behind a load balancer will carry it. 300 GB fits on a
-  single database machine without any sharding. Bandwidth is not a concern
-  because the responses are text. The interesting problems in this system are
-  not scale at all: they are the live order tracking and payment correctness.</p>
-  <p>That conclusion is the point of the exercise. Estimation tells you which
-  problems are real and which ones you were about to over-engineer.</p>
-</div>
+        <p>
+          Kept for about 1,000 days:
+          <b>≈ 100 GB</b>
+        </p>
+      </div>
 
-
-<h2>7. Try it yourself</h2>
-
-<p>Change the assumptions and watch the numbers move.</p>
-
-<div class="calc">
-  <div class="calc-inputs">
-    <label>Daily active users
-      <input type="number" id="c-users" value="1000000" min="1" step="100000">
-    </label>
-    <label>Actions per user per day
-      <input type="number" id="c-actions" value="10" min="1">
-    </label>
-    <label>Average response size (KB)
-      <input type="number" id="c-size" value="20" min="1">
-    </label>
-    <label>Peak multiplier
-      <input type="number" id="c-peak" value="2" min="1" step="1">
-    </label>
-  </div>
-  <div class="calc-out">
-    <div class="out"><span>Requests per day</span><b id="o-day">—</b></div>
-    <div class="out"><span>Average QPS</span><b id="o-qps">—</b></div>
-    <div class="out"><span>Peak QPS</span><b id="o-peak">—</b></div>
-    <div class="out"><span>Peak bandwidth</span><b id="o-bw">—</b></div>
-  </div>
-</div>
+      <p>
+        Backups and replicas require additional storage, so the actual amount
+        will be higher.
+      </p>
 
 
-<h2>8. What estimation doesn't tell you</h2>
+      <!-- 4 -->
+      <h2 id="bandwidth">Bandwidth</h2>
 
-<p>These numbers describe throughput — how much the system handles. They say
-nothing about latency, which is how long any single request takes. A system can
-be far from its throughput limit and still feel slow, because a request is
-waiting on a disk read or a call across the world.</p>
+      <p>
+        Bandwidth depends mainly on how much data is transferred with each
+        request.
+      </p>
 
-<p>The latency numbers worth memorising are on the
-<a href="cap.html">CAP Theorem</a> page, alongside the difference between
-latency and throughput.</p>
+      <div class="formula">
+        <div class="f-line">
+          <b>Bandwidth</b> = QPS × average response size
+        </div>
+      </div>
+
+      <div class="eg">
+        <span class="eg-tag">example</span>
+
+        <p>
+          200 QPS with an average response of 20 KB:
+        </p>
+
+        <p>
+          <b>200 × 20 KB = 4,000 KB/s ≈ 4 MB/s</b>
+        </p>
+      </div>
+
+      <p>
+        Large responses such as <b>images, files, and video</b> can make
+        bandwidth a major concern.
+      </p>
 
 
-<h2>Recap</h2>
+      <!-- 5 -->
+      <h2 id="example">A simple example</h2>
 
-<table class="tbl">
-  <thead><tr><th>You want</th><th>Formula</th></tr></thead>
-  <tbody>
-    <tr><td>Requests per second</td><td>users × actions ÷ 100,000</td></tr>
-    <tr><td>Peak requests per second</td><td>QPS × 2 or 3</td></tr>
-    <tr><td>Storage per day</td><td>record size × records per day</td></tr>
-    <tr><td>Storage total</td><td>per day × days kept × copies</td></tr>
-    <tr><td>Bandwidth</td><td>peak QPS × response size</td></tr>
-  </tbody>
-</table>
+      <p>
+        Imagine a system with:
+      </p>
+
+      <ul class="ticks">
+        <li><b>1 million</b> daily users.</li>
+        <li><b>10 requests</b> per user per day.</li>
+        <li><b>20 KB</b> average response size.</li>
+      </ul>
+
+      <p>
+        That gives:
+      </p>
+
+      <div class="formula">
+        <div class="f-line">
+          1,000,000 × 10 ÷ 100,000 ≈ <b>100 QPS</b>
+        </div>
+        <div class="f-line">
+          100 × 3 ≈ <b>300 QPS peak</b>
+        </div>
+      </div>
+
+      <p>
+        Now we have a rough idea of the system's scale before choosing
+        its architecture.
+      </p>
+
 
     </article>
+
+    <nav data-pager aria-label="Previous and next page"></nav>
   </main>
+
+  <aside class="toc"></aside>
+
 </div>
 
-<script>
-// Section 7 — live estimation calculator
-(function () {
-  var ids = ["c-users", "c-actions", "c-size", "c-peak"];
-  var fields = ids.map(function (id) { return document.getElementById(id); });
-  if (fields.some(function (f) { return !f; })) return;
-
-  function fmt(n) {
-    if (n >= 1e9) return (n / 1e9).toFixed(1) + " B";
-    if (n >= 1e6) return (n / 1e6).toFixed(1) + " M";
-    if (n >= 1e3) return Math.round(n / 1e3) + " K";
-    return Math.round(n).toString();
-  }
-
-  function bytes(kb) {
-    if (kb >= 1e6) return (kb / 1e6).toFixed(1) + " GB/s";
-    if (kb >= 1e3) return (kb / 1e3).toFixed(1) + " MB/s";
-    return Math.round(kb) + " KB/s";
-  }
-
-  function update() {
-    var users   = +fields[0].value || 0;
-    var actions = +fields[1].value || 0;
-    var size    = +fields[2].value || 0;
-    var peakMul = +fields[3].value || 1;
-
-    var perDay = users * actions;
-    var qps    = perDay / 100000;
-    var peak   = qps * peakMul;
-
-    document.getElementById("o-day").textContent  = fmt(perDay);
-    document.getElementById("o-qps").textContent  = fmt(qps);
-    document.getElementById("o-peak").textContent = fmt(peak);
-    document.getElementById("o-bw").textContent   = bytes(peak * size);
-  }
-
-  fields.forEach(function (f) { f.addEventListener("input", update); });
-  update();
-})();
-</script>
-
-<script src="../assets/js/site.js"></script>
 <script src="../assets/js/nav.js"></script>
 <script src="../assets/js/app.js"></script>
 </body>

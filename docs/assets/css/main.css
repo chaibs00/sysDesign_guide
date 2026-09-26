@@ -3079,3 +3079,51 @@ h1, h2, h3 { font-family: "Space Grotesk", var(--ff-head, sans-serif); }
 @media (max-width: 720px) {
   .split--stack .split__card { grid-template-columns: 1fr; }
 }
+
+
+
+
+
+/* ===== Section headings (H2) ===== */
+.prose { counter-reset: sec; }
+
+.prose > h2 {
+  counter-increment: sec;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.55rem, 1.2rem + 1.2vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+
+  /* tinted block + bar */
+  background: color-mix(in srgb, var(--sec, var(--c-foundations)) 12%, transparent);
+  border-left: 3px solid var(--sec, var(--c-foundations));
+  border-radius: 0 8px 8px 0;
+  padding: .7rem .9rem;
+
+  /* spacing between sections */
+  margin: 4.5rem 0 1.5rem;
+
+  transition: color .15s;
+}
+
+/* auto number: 01, 02, 03 ... */
+.prose > h2::before {
+  content: counter(sec, decimal-leading-zero);
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--sec, var(--c-foundations));
+  opacity: .85;
+  margin-bottom: .35rem;
+}
+
+/* hover: heading takes the section color */
+.prose > h2:hover { color: var(--sec, var(--c-foundations)); }
+
+/* smaller gap on mobile */
+@media (max-width: 640px) {
+  .prose > h2 { margin-top: 3rem; }
+}
