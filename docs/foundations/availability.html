@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -39,8 +38,8 @@
       </h1>
 
       <p class="lede">
-        A system needs to be fast enough, available when users need it,
-        and reliable when it responds.
+        A system needs to be <b style="color: red;">fast</b> enough, <b style="color: red;">available</b> when users need it,
+        and <b style="color: red;">reliable</b> when it responds.
       </p>
 
 
@@ -50,38 +49,38 @@
       </h2>
 
       <p>
-        These describe different aspects of a system:
+        These are two <b>different aspects</b> of how we evaluate a system.
       </p>
 
       <figure class="split__fig">
       <img src="../assets/img/foundations/availability_1.png"
-           alt="Low-level design diagram: classes with their fields and methods, linked by relationships."
+           alt="Performance and availability shown as two different aspects of a system."
            loading="lazy">
       </figure>
 
       <div class="limits">
 
         <div class="limit">
-          <b>Performance</b>
+          <b style="color: var(--c-foundations);">Performance</b>
           <span>
-            How quickly the system responds and how much work it can handle.
+            <b>How quickly the system responds and how much work it can handle ?</b>
           </span>
         </div>
 
         <div class="limit">
-          <b>Availability</b>
+          <b style="color: var(--c-foundations);">Availability</b>
           <span>
-            How often the system is available and able to respond.
+            <b>How often the system is available and able to respond ?</b>
           </span>
         </div>
 
       </div>
 
       <p>
-        A system can be <span style="color: green;">fast</span> but
-        <span style="color: red;">unavailable</span>, or
-        <span style="color: green;">available</span> but  <span style="color: red;">very slow</span>.
-        Good system design considers both.
+        A system can be <b style="color: green;">fast</b> but
+        <b style="color: red;">unavailable</b>, or
+        <b style="color: green;">available</b> but  <b style="color: red;">very slow</b>.
+        Good system design considers <b style="color: var(--c-foundations);">both</b>.
       </p>
   
 
@@ -92,92 +91,96 @@
       </h2>
 
       <p>
-        They measure different things. A system can handle many requests
-        per second while individual requests are still slow.
+        To understand <b style="color: var(--c-foundations);">performance</b>, we usually look at two main metrics: <b style="color: var(--c-foundations);">latency</b> and <b style="color: var(--c-foundations);">throughput</b>.
       </p>
 
       <figure class="split__fig">
       <img src="../assets/img/foundations/latency.png"
-           alt="Low-level design diagram: classes with their fields and methods, linked by relationships."
+           alt="Latency is the time for one request; throughput is how many requests are handled per second."
            loading="lazy">
       </figure>
 
       <div class="limits">
 
         <div class="limit">
-          <b>Latency</b>
+          <b style="color: var(--c-foundations);">Latency</b>
           <span>
-            How long one request takes to complete.
+            <b>How long one request takes to complete.</b>
           </span>
         </div>
 
         <div class="limit">
-          <b>Throughput</b>
+          <b style="color: var(--c-foundations);">Throughput</b>
           <span>
-            How many requests the system can handle per second.
+            <b>How many requests the system can handle in a given amount of time (per second).</b>
           </span>
         </div>
 
       </div>
 
-      <div class="eg">
-        <p>
-          A system processing <b>1,000 requests per second</b> has high
-          throughput. If each request takes <b>3 seconds</b>, its latency
-          is still high.
-        </p>
-      </div>
+      <p style="margin-bottom: 20px;">
+        A system processing <b style="color: green;">1,000 requests per second</b> has <b style="color: green;">high throughput</b>, which is good for handling a large workload. But if each request takes <b style="color: red;">3 seconds</b>, users still experience <b style="color: red;">high latency</b>. 
+        The system can handle a lot of work, but it is <b style="color: red;">slow to respond</b> <br>
+      </p>
 
+      <p>
+        The goal is to keep <b style="color: green;">high throughput</b> while reducing <b style="color: red;">latency</b>. This may require <b style="color: var(--c-foundations);">optimizing slow operations</b>, <b style="color: var(--c-foundations);">reducing database queries</b>, <b style="color: var(--c-foundations);">using caching</b>, or <b style="color: var(--c-foundations);">adding more resources</b> to handle requests faster.
+      </p>
+      
+
+      
 
       <!-- 3 -->
       <h2 id="percentiles">
-        Why averages are not enough
+        Why average latency is not enough
       </h2>
 
       <p>
-        Average latency can hide slow requests. This is why latency is
-        often measured using <b>percentiles</b>.
+        Once we measure latency, looking only at the <b style="color: red;">average latency</b> does not tell the full story.
+      </p>
+
+      <p>
+        Most requests might be <b style="color: green;">fast</b>, while a small number might take <b style="color: red;">much longer</b>. 
+        The average can <b style="color: red;">hide these slow requests</b>.
+      </p>
+
+      <p>
+        This is why latency is often measured using <b style="color: red;">percentiles</b>.
       </p>
 
       <table class="tbl">
-
         <thead>
           <tr>
             <th>Metric</th>
+            <th>Percentage</th>
             <th>Meaning</th>
           </tr>
         </thead>
 
         <tbody>
-
           <tr>
-            <td><b>p50</b></td>
-            <td>
-              50% of requests are faster than this.
-            </td>
+            <td><b style="color: var(--c-foundations);">p50</b></td>
+            <td><b>50%</b></td>
+            <td>50% of requests finish within this latency.</td>
           </tr>
 
           <tr>
-            <td><b>p95</b></td>
-            <td>
-              95% of requests are faster than this.
-            </td>
+            <td><b style="color: var(--c-foundations);">p95</b></td>
+            <td><b>95%</b></td>
+            <td>95% of requests finish within this latency.</td>
           </tr>
 
           <tr>
-            <td><b>p99</b></td>
-            <td>
-              99% of requests are faster than this.
-            </td>
+            <td><b style="color: var(--c-foundations);">p99</b></td>
+            <td><b>99%</b></td>
+            <td>99% of requests finish within this latency.</td>
           </tr>
-
         </tbody>
-
       </table>
 
       <p>
-        For example, a <b>p99 latency of 500 ms</b> means that 99% of
-        requests finish within 500 ms, while the slowest 1% take longer.
+        For example, a <b style="color: var(--c-foundations);">p99 latency of 500 ms</b> means that <b style="color: green;">99% of
+        requests finish within 500 ms</b>, while the <b style="color: red;">slowest 1% take longer</b>.
       </p>
 
 
@@ -187,49 +190,62 @@
       </h2>
 
       <p>
-        Availability is the percentage of time a system is working and
-        available to users.
+        <b style="color: var(--c-foundations);">Performance</b> tells us how well a system responds. <b style="color: var(--c-foundations);">Availability</b> asks a different question:
+        <b>Is the system available to respond at all?</b>
+      </p>
+
+      <p>
+        Availability measures <b>how often a system is up</b> and available to users.
       </p>
 
       <table class="tbl">
 
-        <thead>
-          <tr>
-            <th>Availability</th>
-            <th>Approx. downtime per year</th>
-          </tr>
-        </thead>
+  <thead>
+    <tr>
+      <th>Availability</th>
+      <th>Downtime per day</th>
+      <th>Downtime per month</th>
+    </tr>
+  </thead>
 
-        <tbody>
+  <tbody>
 
-          <tr>
-            <td>99%</td>
-            <td>3.65 days</td>
-          </tr>
+    <tr>
+      <td><b style="color: var(--c-foundations);">99%</b></td>
+      <td><b style="color: red;">~14.4 minutes</b></td>
+      <td><b style="color: red;">~7.3 hours</b></td>
+    </tr>
 
-          <tr>
-            <td>99.9%</td>
-            <td>8.8 hours</td>
-          </tr>
+    <tr>
+      <td><b style="color: var(--c-foundations);">99.9%</b></td>
+      <td><b style="color: red;">~1.4 minutes</b></td>
+      <td><b style="color: red;">~43.8 minutes</b></td>
+    </tr>
 
-          <tr>
-            <td>99.99%</td>
-            <td>53 minutes</td>
-          </tr>
+    <tr>
+      <td><b style="color: var(--c-foundations);">99.99%</b></td>
+      <td><b style="color: green;">~8.6 seconds</b></td>
+      <td><b style="color: green;">~4.4 minutes</b></td>
+    </tr>
 
-          <tr>
-            <td>99.999%</td>
-            <td>5.3 minutes</td>
-          </tr>
+    <tr>
+      <td><b style="color: var(--c-foundations);">99.999%</b></td>
+      <td><b style="color: green;">~0.86 seconds</b></td>
+      <td><b style="color: green;">~26 seconds</b></td>
+    </tr>
 
-        </tbody>
+  </tbody>
 
-      </table>
+</table>
 
-      <p>
-        These are often called <b>the nines</b>. Each additional nine
-        means much less allowed downtime.
-      </p>
+    <p>
+      These are often called <b style="color: var(--c-foundations);">the nines</b>. Each additional nine means <b style="color: green;">less downtime</b> the system can tolerate.
+    </p>
+
+    <p>
+    But high availability is <b style="color: red;">not just about setting a target</b>. 
+    The system must also be designed to <b style="color: green;">keep working when individual components fail</b>.
+    </p>
 
 
       <!-- 5 -->
@@ -238,27 +254,34 @@
       </h2>
 
       <p>
-        A <b>single point of failure (SPOF)</b> is a component whose failure
-        can bring down the whole system.
+        A major threat to availability is a <b style="color: red;">single point of failure (SPOF)</b>.
       </p>
+
+      <p>
+        A SPOF is a component whose failure can <b style="color: red;">bring down the whole system</b>.
+      </p>
+
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/redundancy.png"
+           alt="."
+           loading="lazy">
+      </figure>
 
       <div class="note">
-
         <p>
-          If the system has only one database and that database fails,
-          the application may stop working.
+          If the system has only <b style="color: red;">one database</b> and that database fails,
+          the application may <b style="color: red;">stop working</b>.
         </p>
-
       </div>
 
-      <p>
-        A common way to reduce this risk is <b>redundancy</b>: have another
-        component ready to take over when one fails.
+      <p style="margin-bottom: 20px;">
+        A common way to reduce this risk is <b style="color: green;">redundancy</b>: have another
+        component <b>ready to take over</b> when one fails.
       </p>
 
       <p>
-        This is one reason systems use multiple application servers,
-        database replicas, and redundant infrastructure.
+        This is one reason systems use <b style="color: var(--c-foundations);">multiple application servers</b>,
+        <b style="color: var(--c-foundations);">database replicas</b>, and <b style="color: var(--c-foundations);">redundant infrastructure</b>.
       </p>
 
 
@@ -268,22 +291,22 @@
       </h2>
 
       <p>
-        Availability and reliability are related, but they are not the same.
+        Availability and reliability are <b>related</b>, but they are <b style="color: red;">not the same</b>.
       </p>
 
       <div class="limits">
 
         <div class="limit">
-          <b>Availability</b>
+          <b style="color: var(--c-foundations);">Availability</b>
           <span>
-            Is the system available to respond?
+            <b>Is the system available to respond?</b>
           </span>
         </div>
 
         <div class="limit">
-          <b>Reliability</b>
+          <b style="color: var(--c-foundations);">Reliability</b>
           <span>
-            Does the system work correctly when it responds?
+            <b>Does the system work correctly when it responds?</b>
           </span>
         </div>
 
@@ -291,12 +314,10 @@
 
       <div class="eg">
 
-        <span class="eg-tag">example</span>
-
         <p>
-          A payment service can respond to every request but sometimes
-          process the payment incorrectly. It is available, but not fully
-          reliable.
+          A payment service can <b style="color: green;">respond to every request</b> but sometimes
+          <b style="color: red;">process the payment incorrectly</b>. It is <b style="color: green;">available</b>, but <b style="color: red;">not fully
+          reliable</b>.
         </p>
 
       </div>
@@ -305,8 +326,8 @@
       <h2 id="sli-slo-sla">SLI, SLO and SLA</h2>
 
 <p>
-  These terms describe how a service's performance and availability are
-  measured and what level of service is expected.
+  Once we care about <b style="color: var(--c-foundations);">performance</b>, <b style="color: var(--c-foundations);">availability</b>, and <b style="color: var(--c-foundations);">reliability</b>, 
+  we need a way to <b>measure</b> them and define what <b>level of service</b> is expected.
 </p>
 
 <table class="tbl">
@@ -319,28 +340,28 @@
   </thead>
   <tbody>
     <tr>
-      <td><strong>SLI</strong></td>
-      <td>Service Level Indicator</td>
-      <td>A metric that measures the actual performance of a service.</td>
+      <td><strong style="color: var(--c-foundations);">SLI</strong></td>
+      <td><b>Service Level Indicator</b></td>
+      <td>A metric that <b style="color: green;">measures</b> the actual performance of a service.</td>
     </tr>
     <tr>
-      <td><strong>SLO</strong></td>
-      <td>Service Level Objective</td>
-      <td>The target value we want the service to achieve.</td>
+      <td><strong style="color: var(--c-foundations);">SLO</strong></td>
+      <td><b>Service Level Objective</b></td>
+      <td>The <b style="color: green;">target value</b> we want the service to achieve.</td>
     </tr>
     <tr>
-      <td><strong>SLA</strong></td>
-      <td>Service Level Agreement</td>
-      <td>A formal commitment between a service provider and its customers.</td>
+      <td><strong style="color: var(--c-foundations);">SLA</strong></td>
+      <td><b>Service Level Agreement</b></td>
+      <td>A <b style="color: green;">formal commitment</b> between a service provider and its customers.</td>
     </tr>
   </tbody>
 </table>
 
 <div class="eg">
   <strong>Example:</strong>
-  An SLI could measure the percentage of successful requests.
-  The SLO might require 99.9% of requests to succeed.
-  An SLA can turn such targets into a formal commitment to customers.
+  An <b style="color: var(--c-foundations);">SLI</b> could measure the <b>percentage of successful requests</b>.
+  The <b style="color: var(--c-foundations);">SLO</b> might require <b style="color: green;">99.9% of requests to succeed</b>.
+  An <b style="color: var(--c-foundations);">SLA</b> can turn such targets into a <b>formal commitment to customers</b>.
 </div>
 
      
@@ -362,4 +383,3 @@
 
 </body>
 </html>
-

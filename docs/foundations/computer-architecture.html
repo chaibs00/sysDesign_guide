@@ -22,19 +22,19 @@
 
 <p class="lede">How the different parts of a computer work together to execute our code ?</p>
 
-<p>A computer has several components, and each one has a different role. The main difference between them is how <b>fast</b> they are, how much data they can <b>store</b>, and how much they <b>cost</b>.</p>
+<p>A computer has several components, and each one has a different role. The main difference between them is how <b style="color: #16a34a;">fast</b> they are, how much data they can <b style="color: #2563eb;">store</b>, and how much they <b style="color: #d97706;">cost</b>.</p>
 
 <div class="note">
-  <p><b>A quick recap.</b> This is not system design yet. We are just looking at
-  how one computer works, because these basics will come up again when we design
-  systems with many computers.</p>
+  <p><b>A quick recap.</b> This is <b>not system design yet</b>. We are just looking at
+  how <b>one computer</b> works, because these basics will come up again when we design
+  systems with <b style="color: var(--c-foundations);">many computers</b>.</p>
 </div>
 
 
 <!-- ===================================================================== -->
 <h2 id="bits">Bits and bytes</h2>
 
-<p>Computers store and process data using <b>bits</b>, which can be either <b>0</b> or <b>1</b>.</p>
+<p>Computers store and process data using <b style="color: var(--c-foundations);">bits</b>, which can be either <b>0</b> or <b>1</b>.</p>
 
 <ol class="units">
   <li><b>bit</b><span>0 or 1</span></li>
@@ -46,9 +46,9 @@
 </ol>
 
 <ul class="ticks">
-  <li>A bit is the smallest unit of data.</li>
-  <li>A byte is made of 8 bits (enough to store a single character like <code>A</code> or <code>1</code>).</li>
-  <li>Larger units such as KB, MB, GB and TB are used to measure memory and storage</li>
+  <li>A <b style="color: var(--c-foundations);">bit</b> is the <b>smallest unit</b> of data.</li>
+  <li>A <b style="color: var(--c-foundations);">byte</b> is made of <b>8 bits</b> (enough to store a single character like <code>A</code> or <code>1</code>).</li>
+  <li>Larger units such as <b>KB, MB, GB and TB</b> are used to measure memory and storage</li>
 </ul>
 
 
@@ -61,13 +61,13 @@
 <p>A computer uses different types of memory. They differ in <b>speed</b>, <b>size</b> and <b>usage</b>.</p>
 
 <ul class="ticks">
-  <li><b>Cache</b> — very fast, small memory used to keep frequently needed data close to the CPU.</li>
-  <li><b>RAM</b> — the computer's working memory. It holds programs and data while they are running.</li>
-  <li><b>Storage</b> — persistent memory that keeps programs and files even when the computer is turned off.</li>
+  <li><b style="color: #7c3aed;">Cache</b> — <b>very fast</b>, small memory used to keep frequently needed data close to the CPU.</li>
+  <li><b style="color: #2563eb;">RAM</b> — the computer's <b>working memory</b>. It holds programs and data while they are running.</li>
+  <li><b style="color: #0d9488;">Storage</b> — <b>persistent</b> memory that keeps programs and files even when the computer is turned off.</li>
 </ul>
 
 <div class="note">
-  <p><b></b>Cache and RAM are <b>temporary</b> (<b>volatile</b>) memory. Storage is <b>permanent</b> (<b>non-volatile</b>) memory.</p>
+  <p><b style="color: #7c3aed;">Cache</b> and <b style="color: #2563eb;">RAM</b> are <b style="color: #d97706;">temporary</b> (<b style="color: #d97706;">volatile</b>) memory. <b style="color: #0d9488;">Storage</b> is <b style="color: #0d9488;">permanent</b> (<b style="color: #0d9488;">non-volatile</b>) memory.</p>
 </div>
 
 
@@ -132,13 +132,13 @@
 <!-- ===================================================================== -->
 <h2 id="disk">Disk storage</h2>
 
-<p>The disk holds the primary data: the operating system, applications and all
-user files. It has two main types.</p>
+<p>The <b style="color: #0d9488;">disk</b> holds the primary data: the <b>operating system</b>, <b>applications</b> and all
+<b>user files</b>. It has two main types.</p>
 
 
 <ul class="ticks">
-  <li><b>SSD</b> — faster and more expensive.</li>
-  <li><b>HDD</b> — slower but cheaper for large amounts of data.</li>
+  <li><b style="color: #0d9488;">SSD</b> — <b style="color: #16a34a;">faster</b> and <b style="color: #dc2626;">more expensive</b>.</li>
+  <li><b style="color: #0d9488;">HDD</b> — <b style="color: #dc2626;">slower</b> but <b style="color: #16a34a;">cheaper</b> for large amounts of data.</li>
 </ul>
 
 
@@ -175,7 +175,7 @@ user files. It has two main types.</p>
 <!-- ===================================================================== -->
 <h2 id="ram">RAM</h2>
 
-<p>RAM is the computer's main <strong>volatile (active) memory</strong>. It holds the programs and data that are currently being used. Because RAM is fast, the CPU can access this data much more quickly than data stored on disk.</p>
+<p><b style="color: #2563eb;">RAM</b> is the computer's main <strong style="color: #d97706;">volatile (active) memory</strong>. It holds the programs and data that are <b>currently being used</b>. Because RAM is fast, the CPU can access this data <b style="color: #16a34a;">much more quickly</b> than data stored on disk.</p>
 
 <div class="split">
   <section class="split__card" data-kind="hld">
@@ -202,8 +202,8 @@ user files. It has two main types.</p>
 </div>
 
 <div class="note">
-  <p><b>The key difference:</b> RAM is fast but temporary, while storage is
-  slower but persistent.</p>
+  <p><b>The key difference:</b> <b style="color: #2563eb;">RAM</b> is <b style="color: #16a34a;">fast</b> but <b style="color: #d97706;">temporary</b>, while <b style="color: #0d9488;">storage</b> is
+  <b style="color: #dc2626;">slower</b> but <b style="color: #0d9488;">persistent</b>.</p>
 </div>
 
 
@@ -211,17 +211,17 @@ user files. It has two main types.</p>
 <!-- ===================================================================== -->
 <h2 id="cache">Cache</h2>
 
-<p>Cache is a small and very fast type of memory located close to the CPU. It
-keeps data that the CPU is likely to need again, so it does not always have to
+<p><b style="color: #7c3aed;">Cache</b> is a <b>small</b> and <b style="color: #16a34a;">very fast</b> type of memory located <b>close to the CPU</b>. It
+keeps data that the CPU is <b>likely to need again</b>, so it does not always have to
 access RAM.</p>
 
-<p>Modern CPUs have several cache levels: <strong>L1</strong>, <strong>L2</strong>
-and <strong>L3</strong>. L1 is the smallest and fastest, while L3 is larger and
-slower.</p>
+<p>Modern CPUs have several cache levels: <strong style="color: #7c3aed;">L1</strong>, <strong style="color: #7c3aed;">L2</strong>
+and <strong style="color: #7c3aed;">L3</strong>. L1 is the <b style="color: #16a34a;">smallest and fastest</b>, while L3 is <b>larger and
+slower</b>.</p>
 
 <div class="note">
-  <p><b>The idea:</b> Keep frequently used data closer to the CPU so it can be
-  accessed faster.</p>
+  <p><b>The idea:</b> Keep <b>frequently used data</b> closer to the CPU so it can be
+  accessed <b style="color: #16a34a;">faster</b>.</p>
 </div>
 
 
@@ -234,8 +234,8 @@ slower.</p>
 <!-- ===================================================================== -->
 <h2 id="cpu">CPU</h2>
 
-<p>The CPU is responsible for executing instructions and performing
-calculations. It works mainly with data from the cache and RAM.</p>
+<p>The <b style="color: var(--c-foundations);">CPU</b> is responsible for <b>executing instructions</b> and <b>performing
+calculations</b>. It works mainly with data from the <b style="color: #7c3aed;">cache</b> and <b style="color: #2563eb;">RAM</b>.</p>
 
 <figure class="fig">
   <svg class="cycle" viewBox="0 0 620 150" role="img"
@@ -268,9 +268,9 @@ calculations. It works mainly with data from the cache and RAM.</p>
   <figcaption>The CPU repeats this cycle continuously while running a program.</figcaption>
 </figure>
 
-<p>Programs are written in languages such as Python, Java or C++. Before the
-CPU can execute them, the code must be translated into machine instructions.
-This translation is done by a <b>compiler</b>.</p>
+<p>Programs are written in languages such as <b>Python</b>, <b>Java</b> or <b>C++</b>. Before the
+CPU can execute them, the code must be translated into <b style="color: var(--c-foundations);">machine instructions</b>.
+This translation is done by a <b style="color: #7c3aed;">compiler</b>.</p>
 
 <p class="flow">your code <span>→</span> compiler <span>→</span> machine instructions <span>→</span> CPU executes</p>
 
@@ -279,13 +279,13 @@ This translation is done by a <b>compiler</b>.</p>
 <!-- ===================================================================== -->
 <h2 id="motherboard">The motherboard</h2>
 
-<p>The motherboard connects the main components of a computer, such as the CPU,
-RAM and storage. It allows these components to communicate and work together.</p>
+<p>The <b style="color: var(--c-foundations);">motherboard</b> connects the main components of a computer, such as the <b>CPU</b>,
+<b>RAM</b> and <b>storage</b>. It allows these components to <b>communicate and work together</b>.</p>
 
 <div class="eg">
   <span class="eg__tag">the same idea, one level up</span>
-  <p>In a distributed system, the network plays a similar role. It connects the
-  different machines so they can communicate with each other.</p>
+  <p>In a distributed system, the <b style="color: var(--c-foundations);">network</b> plays a similar role. It connects the
+  different machines so they can <b>communicate with each other</b>.</p>
 </div>
 
     </article>

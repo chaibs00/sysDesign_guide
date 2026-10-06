@@ -23,190 +23,227 @@
 
     <article class="prose">
 
-      <h1>Consistency</h1>
+      <h1 style="color: var(--c-foundations);">Consistency</h1>
 
       <p class="lede">
-        When data is copied across multiple machines, the copies may not update
-        at exactly the same time. Consistency defines what users are allowed to see
+        When data is copied across <b>multiple machines</b>, the copies may not update
+        at exactly the same time. <b style="color: var(--c-foundations);">Consistency</b> defines what users are allowed to see
         during that gap.
       </p>
 
 
-      <h2>1. Where the problem comes from</h2>
+      <h2 id="problem">The problem</h2>
 
       <p>
-        With one server, there is usually one copy of the data. After a write,
+        With <b>one server</b>, there is usually <b>one copy of the data</b>. After a write,
         the next read sees that value.
       </p>
 
       <p>
-        Distributed systems often use replicas to handle more reads and provide
-        redundancy. But a write made on the primary still needs time to reach the
-        replicas.
+        Distributed systems often use <b style="color: var(--c-foundations);">replicas</b> to handle more reads and provide
+        redundancy. But a write made on the <b>primary</b> still <b style="color: #dc2626;">needs time to reach the
+        replicas</b>.
       </p>
 
-      <div class="replica-fig" aria-label="A write reaching the primary, then propagating to two replicas">
-        <div class="node lb">Write</div>
-        <div class="link"></div>
-        <div class="node">Primary</div>
-        <div class="prop">
-          <div class="node r1">Replica A</div>
-          <div class="node r2">Replica B</div>
-        </div>
-      </div>
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/distributed_1.png"
+           alt="A write reaches the primary database first, then is copied to the replicas after a short delay."
+           loading="lazy">
+      </figure>
+
+
+
+      <p style="margin-top: 20px; margin-bottom: 20px;" >
+        During that time, <b style="color: #dc2626;">two readers can see different values</b>. Consistency is
+        about <b>how the system handles this difference</b>.
+      </p>
+
+
+
+
+
+
+      <h2 id="strong"> A Strong consistency</h2>
 
       <p>
-        During that time, two readers can see different values. Consistency is
-        about how the system handles this difference.
-      </p>
-
-
-      <h2>2. Strong consistency</h2>
-
-      <p>
-        With <strong>strong consistency</strong>, a read always sees the latest
-        confirmed write.
+        With <strong style="color: #2563eb;">strong consistency</strong>, a read <b>always sees the latest
+        confirmed write</b>.
       </p>
 
       <p>
-        The system may need to wait for replicas to agree before confirming a
-        write, or make sure reads go to a copy that is up to date. This can add
-        latency and may limit availability when machines cannot communicate.
+        The system may need to <b>wait for replicas to agree</b> before confirming a
+        write, or make sure reads go to a copy that is <b>up to date</b>. This can <b style="color: #dc2626;">add
+        latency</b> and may <b style="color: #dc2626;">limit availability</b> when machines cannot communicate.
       </p>
+
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/consistency_1.png"
+           alt="Strong consistency: the write is confirmed only after the replicas are updated, so every read returns the latest value."
+           loading="lazy">
+      </figure>
 
       <div class="note">
-        Strong consistency is useful when returning an old value could cause a
-        serious problem.
+        <b style="color: #2563eb;">Strong consistency</b> is useful when returning an <b style="color: #dc2626;">old value could cause a
+        serious problem</b>.
       </div>
 
 
-      <h2>3. Eventual consistency</h2>
+
+
+      <h2 id="eventual">Eventual consistency</h2>
 
       <p>
-        With <strong>eventual consistency</strong>, a write can be accepted before
-        every replica has received it. The other copies catch up afterward.
+        With <strong style="color: #d97706;">eventual consistency</strong>, a write can be <b>accepted before
+        every replica has received it</b>. The other copies <b>catch up afterward</b>.
       </p>
 
       <p>
-        This can make reads and writes faster and allow the system to continue
-        serving requests during some failures. The trade-off is that a read may
-        temporarily return an old value.
+        This can make reads and writes <b style="color: #16a34a;">faster</b> and allow the system to <b style="color: #16a34a;">continue
+        serving requests during some failures</b>. The trade-off is that a read may
+        <b style="color: #dc2626;">temporarily return an old value</b>.
       </p>
 
-      <div class="cmp">
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/consistency_2.png"
+           alt="Eventual consistency: the write is confirmed right away and the replicas catch up later, so a read may briefly return an old value."
+           loading="lazy">
+      </figure>
+
+      <div class="cmp" style="margin-top: 20px; margin-bottom: 20px;">
 
         <div class="cmp-col">
-          <h4>Strong</h4>
+          <h4 style="color: #2563eb;">Strong</h4>
           <ul>
-            <li>Reads see the latest value</li>
-            <li>May require waiting for agreement</li>
-            <li>Can increase latency</li>
-            <li>Useful when stale data is dangerous</li>
+            <li>Reads see the <b style="color: #16a34a;">latest value</b></li>
+            <li>May require <b>waiting for agreement</b></li>
+            <li>Can <b style="color: #dc2626;">increase latency</b></li>
+            <li>Useful when <b>stale data is dangerous</b></li>
           </ul>
         </div>
 
         <div class="cmp-col">
-          <h4>Eventual</h4>
+          <h4 style="color: #d97706;">Eventual</h4>
           <ul>
-            <li>Reads may briefly be stale</li>
-            <li>Writes can be acknowledged earlier</li>
-            <li>Can improve availability</li>
-            <li>Useful when small delays are acceptable</li>
+            <li>Reads may <b style="color: #dc2626;">briefly be stale</b></li>
+            <li>Writes can be <b>acknowledged earlier</b></li>
+            <li>Can <b style="color: #16a34a;">improve availability</b></li>
+            <li>Useful when <b>small delays are acceptable</b></li>
           </ul>
         </div>
 
       </div>
 
 
-      <h2>4. What a user actually sees</h2>
-
-      <div class="eg">
-
-        <span class="eg-tag">example</span>
-
-        <p>
-          Amira likes a post. The write reaches the primary. A moment later,
-          Ben loads the same post from a replica that has not received the
-          update yet, so he sees the old like count.
-        </p>
-
-        <p>
-          For a like count, this is usually acceptable. For an account balance,
-          reading an old value could lead to a much more serious problem.
-        </p>
-
-      </div>
+      <h2 id="user-view">What a user actually sees ?</h2>
 
       <p>
-        The important question is therefore:
-        <strong>how harmful would it be if this particular value were temporarily
-        out of date?</strong>
+        The difference between <b style="color: #2563eb;">strong</b> and <b style="color: #d97706;">eventual</b> consistency becomes easier to understand from the <b>user's perspective</b>.
       </p>
 
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/consistency_3.png"
+           alt="User A likes a post; the primary is updated but a replica is not yet, so User B still sees the old like count."
+           loading="lazy">
+      </figure>
 
-      <h2>5. Read your own writes</h2>
-
-      <p>
-        A useful guarantee between the two extremes is
-        <strong>read your own writes</strong>.
-        Other users may temporarily see an old value, but after you make a change,
-        your own reads immediately reflect that change.
+      <p style="margin-top: 20px; margin-bottom: 20px;">
+        <b>User A</b> likes <b>User B</b>'s post. The write reaches the <b>primary</b>, but a <b style="color: #dc2626;">replica has not received the update yet</b>. 
+        When User B loads the post, they may see the <b style="color: #dc2626;">old like count</b>.
       </p>
 
       <p>
-        For example, after changing your profile name, you should see the new
-        name yourself even if another user sees the old one for a short time.
+        This is <b style="color: #16a34a;">usually fine</b> for <b>likes or view counts</b>, where a small delay does not matter. 
+        But for data such as <b>account balances or payments</b>, 
+        an outdated value could lead to a <b style="color: #dc2626;">serious problem</b>.
       </p>
 
 
-      <h2>6. Choosing a consistency model</h2>
+      <p class="note">
+        This leads to an important question :
+        <strong style="color: red">how harmful would it be if this data were temporarily out of date?</strong>
+      </p>
 
-      <table class="tbl">
+      
+
+
+      <h2 id="choosing"> Choosing a consistency model</h2>
+
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/consistency_4.png"
+        alt="Choosing a consistency model by asking how harmful stale data would be: strong for payments, eventual for likes and feeds."
+        loading="lazy">
+      </figure>
+
+      <figure class="fig" style="margin: 24px 0; padding: 16px 18px 12px; border: 1px solid rgba(127, 127, 127, .25); border-radius: 12px; background: rgba(127, 127, 127, .05); overflow-x: auto;">
+
+      <table class="tbl" style="margin: 0; width: 100%; border-collapse: separate; border-spacing: 0 6px;">
+        <colgroup>
+          <col style="width: 22%;">
+          <col style="width: 33%;">
+          <col style="width: 45%;">
+        </colgroup>
+
         <thead>
           <tr>
-            <th>Data</th>
             <th>Model</th>
+            <th>Data</th>
             <th>Why</th>
           </tr>
         </thead>
 
         <tbody>
+          <!-- Strong -->
           <tr>
-            <td>Account balance, payments</td>
-            <td>Strong</td>
-            <td>A stale value can cause financial errors</td>
+            <td rowspan="2" style="vertical-align: middle; border-left: 4px solid #2563eb; background: rgba(37, 99, 235, .08); color: #2563eb; font-weight: 700;">
+              Strong
+            </td>
+            <td><b>Account balance, payments</b></td>
+            <td>A stale value can cause <b style="color: #dc2626;">financial errors</b></td>
           </tr>
 
           <tr>
-            <td>Inventory for the last item</td>
-            <td>Strong</td>
-            <td>Two buyers should not both get the same item</td>
+            <td><b>Inventory for the last item</b></td>
+            <td><b style="color: #dc2626;">Two buyers</b> should not both get the same item</td>
+          </tr>
+
+          <!-- Eventual -->
+          <tr>
+            <td rowspan="2" style="vertical-align: middle; border-left: 4px solid #d97706; background: rgba(217, 119, 6, .08); color: #d97706; font-weight: 700;">
+              Eventual
+            </td>
+            <td><b>Likes, views, follower counts</b></td>
+            <td>A small temporary difference is <b style="color: #16a34a;">usually acceptable</b></td>
           </tr>
 
           <tr>
-            <td>Likes, views, follower counts</td>
-            <td>Eventual</td>
-            <td>A small temporary difference is usually acceptable</td>
+            <td><b>Timelines, feeds, search results</b></td>
+            <td>A slightly older result is <b style="color: #16a34a;">often acceptable</b></td>
           </tr>
 
+          <!-- Read your own writes -->
           <tr>
-            <td>Timelines, feeds, search results</td>
-            <td>Eventual</td>
-            <td>A slightly older result is often acceptable</td>
-          </tr>
-
-          <tr>
-            <td>Your own profile edits</td>
-            <td>Read your own writes</td>
-            <td>You should immediately see your own changes</td>
+            <td style="vertical-align: middle; border-left: 4px solid #7c3aed; background: rgba(124, 58, 237, .08); color: #7c3aed; font-weight: 700;">
+              Read your own writes
+            </td>
+            <td><b>Your own profile edits</b></td>
+            <td>You should <b>immediately see your own changes</b></td>
           </tr>
         </tbody>
       </table>
 
+      <figcaption style="margin-top: 8px;">
+        Pick the model by asking how harmful stale data would be.
+      </figcaption>
+
+      </figure>
+
+
+      
+
       <p>
-        A real system can use different consistency models for different types
-        of data. Payments may require strong consistency while view counts can
-        use eventual consistency.
+        A real system can use <b>different consistency models</b> for different types
+        of data. <b>Payments</b> may require <b style="color: #2563eb;">strong consistency</b> while <b>view counts</b> can
+        use <b style="color: #d97706;">eventual consistency</b>.
       </p>
 
     </article>

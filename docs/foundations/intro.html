@@ -21,19 +21,19 @@
 
 <h1 style="color: var(--c-foundations);">System Design ?</h1>
 
-<p class="lede">System design is a crucial part of the Software Development Life Cycle (SDLC). It's the process of deciding how a software system should be built.</p>
+<p class="lede">System design is a crucial part of the <b style="color: var(--c-foundations);">Software Development Life Cycle (SDLC)</b>. It's the process of deciding <b>how a software system should be built</b>.</p>
 
 <p style="margin-bottom:.5rem">It describes :</p>
 
 <ul class="ticks">
-  <li>what components the system needs</li>
-  <li>what each component is responsible for</li>
-  <li>how the components communicate</li>
-  <li>how data moves through the system</li>
-  <li>how the system behaves when something goes wrong</li>
+  <li>what <b>components</b> the system needs</li>
+  <li>what each component is <b>responsible</b> for</li>
+  <li>how the components <b>communicate</b></li>
+  <li>how <b>data</b> moves through the system</li>
+  <li>how the system behaves when <b style="color: #dc2626;">something goes wrong</b></li>
 </ul>
 
-<p>A good system should do more than just work. It should also be <span class="pill">reliable</span>, <span class="pill">scalable</span>, <span class="pill">secure</span>, and <span class="pill">maintainable</span>.</p>
+<p>A good system should do <b>more than just work</b>. It should also be <span class="pill">reliable</span>, <span class="pill">scalable</span>, <span class="pill">secure</span>, and <span class="pill">maintainable</span>.</p>
 
 
 
@@ -46,8 +46,8 @@
 <h2 id="sdlc">About SDLC (software development life cycle)</h2>
 
 <p>Software goes through several stages, from understanding the problem to
-maintaining the final product. Design is the bridge between requirements and
-implementation.</p>
+maintaining the final product. <b style="color: #d97706;">Design</b> is the bridge between <b style="color: #2563eb;">requirements</b> and
+<b style="color: #0d9488;">implementation</b>.</p>
 
 <figure class="fig">
   <img src="../assets/img/foundations/SDLC.png"
@@ -58,7 +58,7 @@ implementation.</p>
 
 
 <div class="note">
-  <p><b>Not always a linear process:</b> In Agile development, the team works in short iterations, designing, building, testing, and improving the system step by step. </p>
+  <p><b>Not always a linear process:</b> In <b style="color: #7c3aed;">Agile</b> development, the team works in <b>short iterations</b>, designing, building, testing, and improving the system step by step. </p>
 </div>
 
 
@@ -125,18 +125,18 @@ implementation.</p>
   <details class="step">
     <summary>Understand the requirements</summary>
     <div class="step__body">
-      <p>Start by understanding what the system needs to do and what constraints it must meet.</p>
+      <p>Start by understanding <b>what the system needs to do</b> and what <b>constraints</b> it must meet.</p>
 
       <dl class="pills pills--sm">
-        <li><b>Functional :</b> what the system should do</li>
-        <li><b>Non-functional :</b> how well the system should do it</li>
+        <li><b style="color: #2563eb;">Functional :</b> what the system should do</li>
+        <li><b style="color: #7c3aed;">Non-functional :</b> how well the system should do it</li>
       </dl>
 
       <div class="eg">
         <span class="eg__tag">example — food delivery</span>
         <ul class="ticks">
-          <li><b>Functional:</b> create accounts, browse restaurants, place orders, process payments.</li>
-          <li><b>Non-functional:</b> handle many users, respond quickly, and remain available during high traffic.</li>
+          <li><b style="color: #2563eb;">Functional:</b> create accounts, browse restaurants, place orders, process payments.</li>
+          <li><b style="color: #7c3aed;">Non-functional:</b> handle many users, respond quickly, and remain available during high traffic.</li>
         </ul>
       </div>
     </div>
@@ -145,14 +145,14 @@ implementation.</p>
   <details class="step">
     <summary>Identify the main components</summary>
     <div class="step__body">
-      <p>Break the system into smaller parts, each with one clear responsibility.</p>
+      <p>Break the system into smaller parts, each with <b>one clear responsibility</b>.</p>
 
       <div class="eg">
         <span class="eg__tag">example — food delivery</span>
         <p class="flow">Users <span>→</span> Restaurant service <span>→</span> Order service <span>→</span> Payment service</p>
       </div>
 
-      <p>Databases, caches, queues and notification services usually join later.</p>
+      <p>Databases, caches, queues and notification services usually join <b>later</b>.</p>
     </div>
   </details>
 
@@ -164,13 +164,13 @@ implementation.</p>
         <li>HTTP / REST</li><li>gRPC</li><li>message queues</li><li>events</li>
       </ul>
       <ul>
-        <li ><b>Synchronous</b> : when the caller needs an answer immediately.</li>
-        <li><b>Asynchronous</b> : when the caller can continue without waiting for a response.</li>
+        <li ><b style="color: #0d9488;">Synchronous</b> : when the caller needs an answer <b>immediately</b>.</li>
+        <li><b style="color: #d97706;">Asynchronous</b> : when the caller can continue <b>without waiting</b> for a response.</li>
       </ul>
 
       <div class="eg">
         <span class="eg__tag">example - food delivery</span>
-        <p>Order confirmation is <b>synchronous</b> because the user waits for a response. Sending the receipt by email is <b>asynchronous</b> because it can be processed later.</p>
+        <p>Order confirmation is <b style="color: #0d9488;">synchronous</b> because the user waits for a response. Sending the receipt by email is <b style="color: #d97706;">asynchronous</b> because it can be processed later.</p>
       </div>
     </div>
   </details>
@@ -188,8 +188,8 @@ implementation.</p>
 
       <div class="eg">
         <span class="eg__tag">example — food delivery</span>
-        <p>Orders and payments can use a <b>relational database</b> for consistent
-        transactions. Restaurant menus can be <b>cached</b> because they are read often
+        <p>Orders and payments can use a <b style="color: #2563eb;">relational database</b> for consistent
+        transactions. Restaurant menus can be <b style="color: #d97706;">cached</b> because they are read often
         but do not change frequently.</p>
       </div>
     </div>
@@ -201,21 +201,21 @@ implementation.</p>
     <summary>Plan for scale and failures</summary>
     <div class="step__body">
       <ul class="ticks">
-        <li>What happens when traffic increases?</li>
-        <li>What happens if a server goes down?</li>
-        <li>What happens if the database becomes unavailable?</li>
-        <li>Can the system handle the extra load?</li>
-        <li>Can one failed component bring down the whole system?</li>
+        <li>What happens when <b>traffic increases</b>?</li>
+        <li>What happens if a <b style="color: #dc2626;">server goes down</b>?</li>
+        <li>What happens if the <b style="color: #dc2626;">database becomes unavailable</b>?</li>
+        <li>Can the system handle the <b>extra load</b>?</li>
+        <li>Can <b style="color: #dc2626;">one failed component</b> bring down the whole system?</li>
       </ul>
 
-      <p>Use techniques such as <strong>caching, replication, load balancing,
-      queues</strong> and <strong>redundancy</strong> when needed.</p>
+      <p>Use techniques such as <strong style="color: #0d9488;">caching, replication, load balancing,
+      queues</strong> and <strong style="color: #0d9488;">redundancy</strong> when needed.</p>
 
       <div class="eg">
         <span class="eg__tag">example — food delivery</span>
         <p>During a busy weekend evening, traffic can increase rapidly. Using
-        <b>multiple servers</b> and a <b>load balancer</b> helps the system handle the extra
-        traffic without crashing.</p>
+        <b style="color: #0d9488;">multiple servers</b> and a <b style="color: #0d9488;">load balancer</b> helps the system handle the extra
+        traffic <b style="color: #16a34a;">without crashing</b>.</p>
       </div>
     </div>
   </details>
@@ -225,7 +225,7 @@ implementation.</p>
   <details class="step">
     <summary>Consider security</summary>
     <div class="step__body">
-      <p>Security should be part of the design from the beginning.</p>
+      <p>Security should be part of the design <b>from the beginning</b>.</p>
 
       <ul class="pills pills--sm">
         <li>authentication</li><li>authorization</li><li>encryption</li>
@@ -234,8 +234,8 @@ implementation.</p>
 
       <div class="eg">
         <span class="eg__tag">example — food delivery</span>
-        <p>A driver should only see the delivery details for their assigned
-        orders. <b>Sensitive payment data</b> should be protected and stored
+        <p>A driver should only see the delivery details for <b>their assigned
+        orders</b>. <b style="color: #dc2626;">Sensitive payment data</b> should be protected and stored
         securely.</p>
       </div>
     </div>
@@ -247,9 +247,9 @@ implementation.</p>
   <details class="step">
     <summary>Test and validate the design</summary>
     <div class="step__body">
-       <p>Check whether the design can handle normal usage, high traffic, failures,
-        large amounts of data, and security issues. Use what you find to improve
-        the design before implementation.</p>
+       <p>Check whether the design can handle <b>normal usage</b>, <b>high traffic</b>, <b>failures</b>,
+        <b>large amounts of data</b>, and <b>security issues</b>. Use what you find to improve
+        the design <b style="color: #d97706;">before implementation</b>.</p>
     </div>
   </details>
 
@@ -261,8 +261,8 @@ implementation.</p>
 <!-- what makes a good design -->
 <h2 id="good-design">What makes a good design?</h2>
 
-<p>Not simply one that works, but one that survives growth, failure, change and
-the cost of running it.</p>
+<p>Not simply one that works, but one that survives <b>growth</b>, <b>failure</b>, <b>change</b> and
+the <b>cost</b> of running it.</p>
 
 <div class="qgrid">
 
@@ -270,7 +270,7 @@ the cost of running it.</p>
     <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
     <h3>Scalability</h3>
     <span class="qt__q">can it grow?</span>
-    <p>Handles more users, requests and data without a redesign.</p>
+    <p>Handles more users, requests and data <b>without a redesign</b>.</p>
   </div>
 
   <div class="qt" data-q="performance">
@@ -284,36 +284,36 @@ the cost of running it.</p>
     <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
     <h3>Reliability</h3>
     <span class="qt__q">does it keep working?</span>
-    <p>Keeps working correctly when a component fails.</p>
+    <p>Keeps working <b>correctly</b> when a component fails.</p>
   </div>
 
   <div class="qt" data-q="availability">
     <span class="qt__ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg></span>
     <h3>Availability</h3>
     <span class="qt__q">is it reachable?</span>
-    <p>How much of the time users can actually reach it.</p>
+    <p>How much of the time users can <b>actually reach it</b>.</p>
   </div>
 
   <div class="qt" data-q="security">
     <span class="qt__ic"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
     <h3>Security</h3>
     <span class="qt__q">who can do what?</span>
-    <p>Users reach only what they're allowed to, and sensitive data stays protected.</p>
+    <p>Users reach <b>only what they're allowed to</b>, and sensitive data stays protected.</p>
   </div>
 
   <div class="qt" data-q="maintainability">
     <span class="qt__ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
     <h3>Maintainability</h3>
     <span class="qt__q">can we change it?</span>
-    <p>Developers can understand, fix and extend it easily.</p>
+    <p>Developers can <b>understand, fix and extend</b> it easily.</p>
   </div>
 
   <div class="qt qt--wide" data-q="cost">
     <span class="qt__ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/></svg></span>
     <div>
       <h3>Cost <span class="qt__q">what does it cost to run?</span></h3>
-      <p>Every quality above costs something. A good design meets the requirements
-      without paying for infrastructure it doesn't need.
+      <p>Every quality above <b style="color: #d97706;">costs something</b>. A good design meets the requirements
+      without paying for infrastructure it <b>doesn't need</b>.</p>
     </div>
   </div>
 
@@ -335,7 +335,7 @@ the cost of running it.</p>
 
 <h2 id="trade-offs">It is all trade-offs</h2>
 
-<p>There is rarely a single perfect design. Every choice comes with trade-offs, so improving one part of the system may affect another.</p>
+<p>There is rarely a <b>single perfect design</b>. Every choice comes with <b style="color: #d97706;">trade-offs</b>, so improving one part of the system may affect another.</p>
 
 <ul class="trades">
   <li>
@@ -362,7 +362,7 @@ the cost of running it.</p>
 
 <blockquote>
   The best design is not the most complicated one. It is the one that meets the
-  requirements with an appropriate level of complexity.
+  requirements with an <b style="color: var(--c-foundations);">appropriate level of complexity</b>.
 </blockquote>
 
     </article>

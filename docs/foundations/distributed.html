@@ -20,52 +20,52 @@
 
       <h1 style="color: var(--c-foundations);">Scaling From One Server</h1>
 
-      <p class="lede">Every large system starts somewhere. Usually, it starts with one machine running the application and its data.</p>
+      <p class="lede">Every large system starts somewhere. Usually, it starts with <b style="color: var(--c-foundations);">one machine</b> running the application and its data.</p>
 
 
       <!-- 1 -->
       <h2 id="one-server">Everything Runs on one server</h2>
 
-      <p>At the beginning, <b>one machine does everything</b>. It runs the <b>application</b>, the <b>database</b>, 
+      <p>At the beginning, <b style="color: var(--c-foundations);">one machine does everything</b>. It runs the <b>application</b>, the <b>database</b>, 
         and <b>stores the files</b>. Users connect directly to it.</p>
 
       <figure class="fig">
         <img src="../assets/img/foundations/one_server.png"
-            alt="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning."
+            alt="Users connect directly to a single server that runs the application, the database and file storage."
             width="1200" height="800" loading="lazy">
         <figcaption></figcaption>
       </figure>
 
 
 
-      <p>This is a perfect reasonable design for a <strong>small system</strong>. 
-        It is <strong>cheap, simple to deploy, and easy to debug</strong>: there is only one machine, one environment, 
+      <p>This is a perfect reasonable design for a <strong style="color: var(--c-foundations);">small system</strong>. 
+        It is <strong style="color: #16a34a;">cheap, simple to deploy, and easy to debug</strong>: there is only one machine, one environment, 
         <b>and one place to look when something goes wrong.</b></p>
 
 
       <!-- 2 -->
       <h2 id="limits">When one server is no longer enough</h2>
 
-      <p>As traffic grows, the server eventually reaches a limit :</p>
+      <p>As traffic grows, the server eventually reaches a <b style="color: #dc2626;">limit</b> :</p>
       <ul class="ticks">
-        <li><b>CPU</b> : requests wait while the processor is busy.</li>
-        <li><b>RAM</b> : applications and databases compete for memory.</li>
-        <li><b>Storage</b> : disks can fill up or become too slow.</li>
-        <li><b>Network</b> : the connection can become saturated.</li>
-        <li><b>Connections</b> : the server can run out of connections it can handle.</li>
+        <li><b style="color: #d97706;">CPU</b> : requests wait while the processor is busy.</li>
+        <li><b style="color: #d97706;">RAM</b> : applications and databases compete for memory.</li>
+        <li><b style="color: #d97706;">Storage</b> : disks can fill up or become too slow.</li>
+        <li><b style="color: #d97706;">Network</b> : the connection can become saturated.</li>
+        <li><b style="color: #d97706;">Connections</b> : the server can run out of connections it can handle.</li>
       </ul>
 
-      <p>If this machine crashes, there is no other machine to take over. <b>The whole application goes down.</b></p>
+      <p>If this machine crashes, there is <b style="color: #dc2626;">no other machine to take over</b>. <b style="color: #dc2626;">The whole application goes down.</b></p>
 
       <figure class="fig">
         <img src="../assets/img/foundations/distributed.jpg"
-            alt="The software development life cycle as a loop: planning, analysis, design, implementation, testing, deployment, maintenance, and back to planning."
+            alt="A single overloaded server reaching its limits on CPU, memory, storage and network."
             width="1200" height="800" loading="lazy">
         <figcaption></figcaption>
       </figure>
 
       <div class="note">
-          <p>At this point, we need a solution to <b>increase the system's capacity</b> and make it more resilient.</p>
+          <p>At this point, we need a solution to <b style="color: #16a34a;">increase the system's capacity</b> and make it <b style="color: #16a34a;">more resilient</b>.</p>
       </div>
 
 
@@ -79,11 +79,11 @@
       <!-- 3 -->
       <h2 id="two-ways">Two ways to scale</h2>
 
-      <p>When one machine is no longer enough, there are two basic choices:</p>
+      <p>When one machine is no longer enough, there are <b>two basic choices</b>:</p>
 
       <ul class="ticks">
-        <li><b>Scale up (vertical scaling)</b> : make the machine bigger.</li>
-        <li><b>Scale out (horizontal scaling)</b> : add more machines.</li>
+        <li><b style="color: var(--c-foundations);">Scale up (vertical scaling)</b> : make the machine <b>bigger</b>.</li>
+        <li><b style="color: var(--c-foundations);">Scale out (horizontal scaling)</b> : add <b>more machines</b>.</li>
       </ul>
 
 
@@ -94,28 +94,28 @@
         <figcaption></figcaption>
       </figure>
 
-      <h3 style="color: var(--c-foundations);">Scale up</h3>
+      <h3 style="color: #2563eb;">Scale up</h3>
 
       <ul class="ticks">
-        <li><b>Scale up</b> means giving the existing machine <b>more resources</b>: <b>more CPU</b>, <b>more RAM</b>, <b>more storage</b>, and so on.</li>
-        <li>The main <b>advantage</b> is <b>simplicity</b>, as the architecture does not have to change.</li>
-        <li>However, there is a limit to how much you can scale up a single machine, as larger machines become increasingly expensive.</li>
-        <li>Additionally, it is still one machine, so if it fails, the entire application goes down.</li>
+        <li><b style="color: #2563eb;">Scale up</b> means giving the existing machine <b>more resources</b>: <b>more CPU</b>, <b>more RAM</b>, <b>more storage</b>, and so on.</li>
+        <li>The main <b style="color: #16a34a;">advantage</b> is <b style="color: #16a34a;">simplicity</b>, as the architecture does not have to change.</li>
+        <li>However, there is a <b style="color: #dc2626;">limit</b> to how much you can scale up a single machine, as larger machines become <b style="color: #dc2626;">increasingly expensive</b>.</li>
+        <li>Additionally, it is still <b>one machine</b>, so if it fails, <b style="color: #dc2626;">the entire application goes down</b>.</li>
       </ul>
 
 
 
-      <h3 style="color: var(--c-foundations);">Scale out</h3>
+      <h3 style="color: #0d9488;">Scale out</h3>
       <ul class="ticks">
-        <li><b>Scale out</b> means adding more machines to the system.</li>
-        <li>The main <b>advantage</b> is <b>resilience</b>, as the failure of one machine does not affect the others.</li>
-        <li>Additionally, it allows a better resource utilization and can be more cost-effective in the long run.</li>
-        <li>However, it introduces <b>complexity</b> in managing and maintaining the system with more components.</li>
+        <li><b style="color: #0d9488;">Scale out</b> means adding <b>more machines</b> to the system.</li>
+        <li>The main <b style="color: #16a34a;">advantage</b> is <b style="color: #16a34a;">resilience</b>, as the failure of one machine does not affect the others.</li>
+        <li>Additionally, it allows a <b style="color: #16a34a;">better resource utilization</b> and can be <b style="color: #16a34a;">more cost-effective</b> in the long run.</li>
+        <li>However, it introduces <b style="color: #dc2626;">complexity</b> in managing and maintaining the system with more components.</li>
       </ul>
 
 
       <div class="note">
-        <p>But now we have a new problem : <b>How do users' requests reach the right machine?</b></p>
+        <p>But now we have a new problem : <b style="color: #7c3aed;">How do users' requests reach the right machine?</b></p>
       </div>
 
 
@@ -125,10 +125,10 @@
       <h2 id="load-balancer">The load balancer</h2>
 
       <p>With several application servers, users need a <b>single entry point</b> that can distribute their requests.
-      That is the job of a <b>load balancer</b>.
+      That is the job of a <b style="color: #7c3aed;">load balancer</b>.
       It sits in front of the application servers and <b>decides where each request should go</b>.</p>
 
-      <p>A simple strategy is <b>round robin</b>, where requests are distributed across the servers in turn.</p>
+      <p>A simple strategy is <b style="color: #7c3aed;">round robin</b>, where requests are distributed across the servers <b>in turn</b>.</p>
 
       <!-- Replace the src with your scale-out image -->
       <figure class="fig">
@@ -137,12 +137,12 @@
             width="1200" height="800" loading="lazy">
       </figure>
 
-      <p>A load balancer can also perform <b>health checks</b>. If one server stops responding, it can stop sending requests to that server while the others continue serving traffic.</p>
+      <p>A load balancer can also perform <b style="color: #7c3aed;">health checks</b>. If one server <b style="color: #dc2626;">stops responding</b>, it can stop sending requests to that server while <b style="color: #16a34a;">the others continue serving traffic</b>.</p>
 
-      <p>We now have multiple application servers behind one entry point.</p>
+      <p>We now have <b>multiple application servers</b> behind <b>one entry point</b>.</p>
 
       <div class="note">
-        <p>But this introduces another problem: <b>Any server should be able to handle any request !</b></p>
+        <p>But this introduces another problem: <b style="color: #d97706;">Any server should be able to handle any request !</b></p>
       </div>
 
 
@@ -154,24 +154,24 @@
       <h2 id="stateless">Stateless application servers</h2>
 
       <ul class="ticks">
-        <li>A user logs in, the application <b>stores their session</b> only in <b>App 1.</b></li>
-        <li>Their next request might go to <b>App 3. </b>But <b>App 3</b> doesn't have that session. The user will appear to be <b>logged out.</b></li>
-        <li>The load balancer is working correctly. The problem is that <b>the application servers do not share their state.</b></li>
+        <li>A user logs in, the application <b>stores their session</b> only in <b style="color: #2563eb;">App 1.</b></li>
+        <li>Their next request might go to <b style="color: #0d9488;">App 3. </b>But <b style="color: #0d9488;">App 3</b> doesn't have that session. The user will appear to be <b style="color: #dc2626;">logged out.</b></li>
+        <li>The load balancer is working correctly. The problem is that <b style="color: #dc2626;">the application servers do not share their state.</b></li>
       </ul>
 
 
       <div class="note">
-        <p>The solution is to keep the application servers <b>stateless</b>.</p>
+        <p>The solution is to keep the application servers <b style="color: #d97706;">stateless</b>.</p>
       </div>
 
 
       <figure class="fig">
         <img src="../assets/img/foundations/stateless.png"
-            alt="Users send requests to a load balancer, which spreads them across three application servers."
+            alt="Stateless application servers behind a load balancer, all reading sessions and files from a shared store."
             width="1200" height="800" loading="lazy">
       </figure>
 
-      <p>A server should not keep information in its own memory if another server needs that information later. Shared data such as sessions, uploaded files, and persistent user data should live in a database or another shared store.</p>
+      <p>A server should <b style="color: #dc2626;">not keep information in its own memory</b> if another server needs that information later. Shared data such as <b>sessions</b>, <b>uploaded files</b>, and <b>persistent user data</b> should live in a <b style="color: #16a34a;">database or another shared store</b>.</p>
 
 
 
@@ -184,27 +184,27 @@
       <!-- 6 -->
       <h2 id="db-bottleneck">The Database Problem</h2>
 
-      <p>Whether we <b>scale up</b> or <b>scale out</b>, the database can eventually become the bottleneck.</p>
+      <p>Whether we <b style="color: #2563eb;">scale up</b> or <b style="color: #0d9488;">scale out</b>, the database can eventually become the <b style="color: #dc2626;">bottleneck</b>.</p>
 
       <ul class="ticks">
-        <li>One or Many application servers can send queries to one database, but that database still has <b>finite CPU, memory, storage, and connection capacity.</b></li>
+        <li>One or Many application servers can send queries to one database, but that database still has <b style="color: #dc2626;">finite CPU, memory, storage, and connection capacity.</b></li>
       </ul>
 
 
 
-      <p>There are several ways out, each fits a different scenario:</p>
+      <p>There are several ways out, each fits a <b>different scenario</b>:</p>
 
       <ul class="ticks">
-      <li><b>Read replicas:</b> create copies of the database to handle read requests, while the primary handles writes.</li>
-        <li><b>Caching:</b> keep frequently read data in memory so the database is never asked for it.</li>
-        <li><b>Scaling the database:</b> give the database more resources or tune its workload..</li>
-        <li><b>Sharding:</b> split the data across several databases, each holding one slice.</li>
+      <li><b style="color: var(--c-foundations);">Read replicas:</b> create copies of the database to handle <b>read</b> requests, while the primary handles <b>writes</b>.</li>
+        <li><b style="color: var(--c-foundations);">Caching:</b> keep frequently read data <b>in memory</b> so the database is never asked for it.</li>
+        <li><b style="color: var(--c-foundations);">Scaling the database:</b> give the database <b>more resources</b> or <b>tune its workload</b>..</li>
+        <li><b style="color: var(--c-foundations);">Sharding:</b> split the data across several databases, each holding <b>one slice</b>.</li>
       </ul>
 
 
       <figure class="fig">
         <img src="../assets/img/foundations/scale_db.png"
-            alt="Users send requests to a load balancer, which spreads them across three application servers."
+            alt="Ways to scale the database: read replicas, a cache in front of the database, and data split into shards."
             width="1200" height="800" loading="lazy">
       </figure>
 
@@ -212,12 +212,12 @@
       <!-- 7 -->
       <h2 id="distributed">A distributed system</h2>
 
-      <p>At this point, the system is no longer running on one machine.</p>
+      <p>At this point, the system is <b>no longer running on one machine</b>.</p>
 
-      <p>It contains <b>multiple machines with different roles</b>, communicating over a <b>network</b> to serve the same application.</p>
+      <p>It contains <b>multiple machines with different roles</b>, communicating over a <b style="color: #7c3aed;">network</b> to serve the same application.</p>
 
       <div class="note">
-        <p><b>This is a distributed system.</b> The important change is that <b>the network is now part of the system.</b></p>
+        <p><b style="color: var(--c-foundations);">This is a distributed system.</b> The important change is that <b style="color: #7c3aed;">the network is now part of the system.</b></p>
       </div>
 
       <figure class="fig">
@@ -226,17 +226,17 @@
             width="1200" height="800" loading="lazy">
       </figure>
 
-      <p>Once machines communicate over a network, new problems can appear:</p>
+      <p>Once machines communicate over a network, <b style="color: #dc2626;">new problems</b> can appear:</p>
 
       <ul class="ticks">
-        <li><b>Failures:</b> a machine or network connection can stop working.</li>
-        <li><b>Latency:</b> communication between machines takes time.</li>
-        <li><b>Partial failure:</b> one machine can fail while others keep working.</li>
-        <li><b>Consistency:</b> different machines may have different versions of the data.</li>
-        <li><b>Coordination:</b> machines may need to work together and agree on what to do.</li>
+        <li><b style="color: #dc2626;">Failures:</b> a machine or network connection can stop working.</li>
+        <li><b style="color: #d97706;">Latency:</b> communication between machines takes time.</li>
+        <li><b style="color: #dc2626;">Partial failure:</b> one machine can fail while others keep working.</li>
+        <li><b style="color: #2563eb;">Consistency:</b> different machines may have different versions of the data.</li>
+        <li><b style="color: #0d9488;">Coordination:</b> machines may need to work together and agree on what to do.</li>
       </ul>
 
-      <p>These are some of the main challenges of a <b>distributed systems</b>.</p>
+      <p>These are some of the main challenges of a <b style="color: var(--c-foundations);">distributed systems</b>.</p>
 
 
 

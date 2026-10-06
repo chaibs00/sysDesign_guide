@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -26,8 +25,9 @@
       <h1 style="color: var(--c-foundations);">Estimating Scale</h1>
 
       <p class="lede">
-        Before choosing an architecture, get a rough idea of how much traffic,
-        storage, and bandwidth the system needs.
+        Before choosing an architecture, get a <b>rough idea</b> of how much
+        <b style="color: #2563eb;">traffic</b>, <b style="color: #0d9488;">storage</b>, and
+        <b style="color: #7c3aed;">bandwidth</b> the system needs.
       </p>
 
 
@@ -35,20 +35,20 @@
       <h2 id="why-estimate">Why estimate?</h2>
 
       <p>
-        A system handling <b>100 requests per second</b> has very different
-        requirements from one handling <b>100,000 requests per second</b>.
+        A system handling <b style="color: #16a34a;">100 requests per second</b> has <b>very different
+        requirements</b> from one handling <b style="color: #dc2626;">100,000 requests per second</b>.
       </p>
 
       <p>
-        Rough estimates help you understand the scale of the system and avoid
-        adding unnecessary components.
+        Rough estimates help you <b>understand the scale</b> of the system and avoid
+        adding <b style="color: #dc2626;">unnecessary components</b>.
       </p>
 
       <div class="note">
         <p>
-          The goal is not an exact number. <b>Order of magnitude is enough.</b>
-          You mainly want to know whether you are dealing with thousands,
-          millions, or billions.
+          The goal is <b>not an exact number</b>. <b style="color: var(--c-foundations);">Order of magnitude is enough.</b>
+          You mainly want to know whether you are dealing with <b>thousands</b>,
+          <b>millions</b>, or <b>billions</b>.
         </p>
       </div>
 
@@ -57,24 +57,25 @@
       <h2 id="requests">Requests per second</h2>
 
       <p>
-        Start with the number of users and how often they use the system.
+        Start with the <b>number of users</b> and <b>how often</b> they use the system.
       </p>
 
       <div class="formula">
         <div class="f-line">
-          <b>QPS</b> = users × requests per user ÷ seconds per day
+          <b style="color: #2563eb;">QPS</b> = users × requests per user ÷ seconds per day
         </div>
       </div>
 
       <p>
-        For quick estimation, use about <b>100,000 seconds per day</b>.
+        For quick estimation, use about <b style="color: var(--c-foundations);">100,000 seconds per day</b>
+        (the real value is 86,400).
       </p>
 
       <div class="eg">
         <span class="eg-tag">example</span>
 
         <p>
-          1 million users, making 10 requests each:
+          <b>1 million users</b>, making <b>10 requests</b> each:
         </p>
 
         <p>
@@ -82,14 +83,14 @@
         </p>
 
         <p>
-          10,000,000 ÷ 100,000 ≈ <b>100 QPS</b>
+          10,000,000 ÷ 100,000 ≈ <b style="color: #2563eb;">100 QPS</b>
         </p>
       </div>
 
       <p>
-        Traffic is not evenly distributed, so also think about
-        <b>peak traffic</b>. A system might handle 100 QPS on average but
-        300 QPS during busy periods.
+        Traffic is <b>not evenly distributed</b>, so also think about
+        <b style="color: #d97706;">peak traffic</b>. A system might handle <b>100 QPS on average</b> but
+        <b style="color: #d97706;">300 QPS during busy periods</b>.
       </p>
 
 
@@ -97,12 +98,12 @@
       <h2 id="storage">Storage</h2>
 
       <p>
-        Storage depends on how much data is created and how long you keep it.
+        Storage depends on <b>how much data is created</b> and <b>how long you keep it</b>.
       </p>
 
       <div class="formula">
         <div class="f-line">
-          <b>Storage</b> = data per record × records × retention period
+          <b style="color: #0d9488;">Storage</b> = data per record × records × retention period
         </div>
       </div>
 
@@ -110,7 +111,7 @@
         <span class="eg-tag">example</span>
 
         <p>
-          100,000 records per day, with each record around 1 KB:
+          <b>100,000 records per day</b>, with each record around <b>1 KB</b>:
         </p>
 
         <p>
@@ -118,14 +119,14 @@
         </p>
 
         <p>
-          Kept for about 1,000 days:
-          <b>≈ 100 GB</b>
+          Kept for about <b>1,000 days</b>:
+          <b style="color: #0d9488;">≈ 100 GB</b>
         </p>
       </div>
 
       <p>
-        Backups and replicas require additional storage, so the actual amount
-        will be higher.
+        <b>Backups</b> and <b>replicas</b> require additional storage, so the actual amount
+        will be <b style="color: #dc2626;">higher</b>.
       </p>
 
 
@@ -133,13 +134,13 @@
       <h2 id="bandwidth">Bandwidth</h2>
 
       <p>
-        Bandwidth depends mainly on how much data is transferred with each
+        Bandwidth depends mainly on <b>how much data is transferred</b> with each
         request.
       </p>
 
       <div class="formula">
         <div class="f-line">
-          <b>Bandwidth</b> = QPS × average response size
+          <b style="color: #7c3aed;">Bandwidth</b> = QPS × average response size
         </div>
       </div>
 
@@ -147,17 +148,17 @@
         <span class="eg-tag">example</span>
 
         <p>
-          200 QPS with an average response of 20 KB:
+          <b>200 QPS</b> with an average response of <b>20 KB</b>:
         </p>
 
         <p>
-          <b>200 × 20 KB = 4,000 KB/s ≈ 4 MB/s</b>
+          <b>200 × 20 KB = 4,000 KB/s ≈ <span style="color: #7c3aed;">4 MB/s</span></b>
         </p>
       </div>
 
       <p>
-        Large responses such as <b>images, files, and video</b> can make
-        bandwidth a major concern.
+        Large responses such as <b style="color: #dc2626;">images, files, and video</b> can make
+        bandwidth a <b>major concern</b>.
       </p>
 
 
@@ -180,15 +181,18 @@
 
       <div class="formula">
         <div class="f-line">
-          1,000,000 × 10 ÷ 100,000 ≈ <b>100 QPS</b>
+          1,000,000 × 10 ÷ 100,000 ≈ <b style="color: #2563eb;">100 QPS</b>
         </div>
         <div class="f-line">
-          100 × 3 ≈ <b>300 QPS peak</b>
+          100 × 3 ≈ <b style="color: #d97706;">300 QPS peak</b>
+        </div>
+        <div class="f-line">
+          300 × 20 KB ≈ <b style="color: #7c3aed;">6 MB/s peak bandwidth</b>
         </div>
       </div>
 
       <p>
-        Now we have a rough idea of the system's scale before choosing
+        Now we have a <b>rough idea of the system's scale</b> before choosing
         its architecture.
       </p>
 
