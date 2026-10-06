@@ -53,6 +53,12 @@
         These describe different aspects of a system:
       </p>
 
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/availability_1.png"
+           alt="Low-level design diagram: classes with their fields and methods, linked by relationships."
+           loading="lazy">
+      </figure>
+
       <div class="limits">
 
         <div class="limit">
@@ -72,15 +78,29 @@
       </div>
 
       <p>
-        A system can be fast but unavailable, or available but very slow.
+        A system can be <span style="color: green;">fast</span> but
+        <span style="color: red;">unavailable</span>, or
+        <span style="color: green;">available</span> but  <span style="color: red;">very slow</span>.
         Good system design considers both.
       </p>
+  
 
 
       <!-- 2 -->
       <h2 id="latency-throughput">
         Latency and throughput
       </h2>
+
+      <p>
+        They measure different things. A system can handle many requests
+        per second while individual requests are still slow.
+      </p>
+
+      <figure class="split__fig">
+      <img src="../assets/img/foundations/latency.png"
+           alt="Low-level design diagram: classes with their fields and methods, linked by relationships."
+           loading="lazy">
+      </figure>
 
       <div class="limits">
 
@@ -100,20 +120,12 @@
 
       </div>
 
-      <p>
-        They measure different things. A system can handle many requests
-        per second while individual requests are still slow.
-      </p>
-
       <div class="eg">
-        <span class="eg-tag">example</span>
-
         <p>
           A system processing <b>1,000 requests per second</b> has high
           throughput. If each request takes <b>3 seconds</b>, its latency
           is still high.
         </p>
-
       </div>
 
 
