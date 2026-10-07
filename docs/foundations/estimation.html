@@ -66,28 +66,27 @@
         </div>
       </div>
 
-      <p>
-        For quick estimation, use about <b style="color: var(--c-foundations);">100,000 seconds per day</b>
-        (the real value is 86,400).
-      </p>
-
+      
       <div class="eg">
-        <span class="eg-tag">example</span>
 
         <p>
-          <b>1 million users</b>, making <b>10 requests</b> each:
+          For <b>1 million users</b>, making <b>10 requests</b> each per day:
         </p>
 
         <p>
-          <b>1,000,000 × 10 = 10,000,000 requests/day</b>
+          For quick estimation, use about <b>100,000 seconds per day</b>
         </p>
 
+
         <p>
-          10,000,000 ÷ 100,000 ≈ <b style="color: #2563eb;">100 QPS</b>
+          <b style="color: #2563eb;">QPS = </b>
+          1,000,000 × 10 ÷ 100,000
+          <b style="color: #2563eb;">≈ 100 QPS</b>
         </p>
+
       </div>
 
-      <p>
+      <p style="margin-top: 20px;">
         Traffic is <b>not evenly distributed</b>, so also think about
         <b style="color: #d97706;">peak traffic</b>. A system might handle <b>100 QPS on average</b> but
         <b style="color: #d97706;">300 QPS during busy periods</b>.
@@ -108,23 +107,20 @@
       </div>
 
       <div class="eg">
-        <span class="eg-tag">example</span>
-
         <p>
-          <b>100,000 records per day</b>, with each record around <b>1 KB</b>:
+          Imagine <b>100,000 records per day</b>, with each record around <b>1 KB</b>.
         </p>
 
         <p>
-          <b>100,000 × 1 KB = 100 MB/day</b>
+          <b style="color: #0d9488;">Storage</b> = <b>100,000 × 1 KB = 100 MB/day</b>
         </p>
 
         <p>
-          Kept for about <b>1,000 days</b>:
-          <b style="color: #0d9488;">≈ 100 GB</b>
+          For <b>1,000 days</b> it about <b style="color: red">≈ 100 GB</b>
         </p>
       </div>
 
-      <p>
+      <p style="margin-top: 20px;">
         <b>Backups</b> and <b>replicas</b> require additional storage, so the actual amount
         will be <b style="color: #dc2626;">higher</b>.
       </p>
@@ -134,8 +130,13 @@
       <h2 id="bandwidth">Bandwidth</h2>
 
       <p>
-        Bandwidth depends mainly on <b>how much data is transferred</b> with each
-        request.
+        <b>Bandwidth</b> is the amount of data a system can transfer over a given
+        period of time, usually measured in <b>bits per second (bps)</b>.
+      </p>
+
+      <p>
+        It mainly depends on <b>how much data is transferred</b> with each request
+        and how many requests the system handles.
       </p>
 
       <div class="formula">
@@ -145,8 +146,6 @@
       </div>
 
       <div class="eg">
-        <span class="eg-tag">example</span>
-
         <p>
           <b>200 QPS</b> with an average response of <b>20 KB</b>:
         </p>
@@ -156,7 +155,7 @@
         </p>
       </div>
 
-      <p>
+      <p style="margin-top: 20px;">
         Large responses such as <b style="color: #dc2626;">images, files, and video</b> can make
         bandwidth a <b>major concern</b>.
       </p>

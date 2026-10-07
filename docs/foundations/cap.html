@@ -20,443 +20,297 @@
 
       <h1 style="color: var(--c-foundations);">CAP Theorem and PACELC</h1>
 
-        <p class="lede">Two simple models for understanding the trade-offs between
-        consistency, availability, and performance.</p>
+      <p class="lede">
+        Two simple models for understanding the trade-offs between
+        <b>consistency</b>, <b>availability</b>, and <b>latency</b>.
+      </p>
 
-        <div class="note">
-          <p><b>Why this matters.</b> These models help us understand why some system
-          properties cannot always be maximized at the same time.</p>
+
+      <!-- ===================================================================== -->
+      <h2 id="heart">The heart of system design</h2>
+
+      <p>
+        At its core, <b style="color: var(--c-foundations);">system design</b> is about deciding how data
+        <strong>moves</strong>, <strong>is stored</strong>, and <strong>is processed</strong>.
+      </p>
+
+      <figure class="split__fig" style="margin-bottom: 20px;">
+        <img src="../assets/img/foundations/cap_1.png"
+             alt="..."
+             loading="lazy">
+      </figure>
+
+      <p class="note" style="margin-top: 20px;">
+        Every design choice involves a <b>trade-off</b>. Improving one part of a
+        system may make another part more expensive, complex, or slower.
+      </p>
+
+      <p>
+        There is no perfect solution. The goal is to find the best trade-offs
+        for <em>our</em> specific use case.
+      </p>
+
+
+      <!-- ===================================================================== -->
+      <h2 id="cap">CAP theorem (Brewer's theorem)</h2>
+
+      <p>
+        According to the <strong>CAP Theorem</strong>, when a network partition occurs,
+        a distributed system must choose between <strong>Consistency (C)</strong> and
+        <strong>Availability (A)</strong>. It cannot guarantee both while still
+        tolerating the partition <strong>(P)</strong>.
+      </p>
+
+      <figure class="split__fig" style="margin-bottom: 20px;">
+        <img src="../assets/img/foundations/cap_2.png"
+             alt="..."
+             loading="lazy">
+      </figure>
+
+      <div class="types types--3">
+        <div class="type-card" style="--t: #2563eb;">
+          <b>Consistency</b><span>Every read sees the latest value</span>
         </div>
 
-
-
-
-        <!-- ===================================================================== -->
-
-        <h2 id="heart">The heart of system design</h2>
-
-        <p>At its core, system design is about deciding how data <strong>moves</strong>,
-        <strong>is stored</strong>, and <strong>is processed</strong>.</p>
-
-        <div class="trio">
-          <section class="trio__card" data-kind="move">
-            <h3>Moving data</h3>
-            <p>Data moves from one part of the system to another, such as from a user
-            to a server.</p>
-          </section>
-
-          <section class="trio__card" data-kind="store">
-            <h3>Storing data</h3>
-            <p>Data is stored so the system can use it later. Different types of data
-            may need different storage.</p>
-          </section>
-
-          <section class="trio__card" data-kind="transform">
-            <h3>Processing data</h3>
-            <p>Data can be changed or processed to make it useful to the system.</p>
-          </section>
+        <div class="type-card" style="--t: #16a34a;">
+          <b>Availability</b><span>Every request gets a response</span>
         </div>
 
-
-
-
-
-
-
-
-
-
-
-
-        <!-- ===================================================================== -->
-        <h2 id="tradeoffs">Design trade-offs</h2>
-
-        <p>Designing a system means choosing what to optimise and what to sacrifice. Every design choice has a trade-off. Improving one part of a system can make
-        another part more expensive, complex, or slower.</p>
-
-        <blockquote>
-          It is not about finding the perfect solution. It is about the best solution
-          for <em>our</em> specific use case.
-        </blockquote>
-
-
-
-        
-
-<!-- STOPEED HERE  -->
-
-<!-- ===================================================================== -->
-<h2 id="cap">CAP theorem (Brewer's theorem)</h2>
-
-<p>A foundational principle of distributed system design: a distributed system
-can guarantee only <strong>two of three</strong> properties at any given time.</p>
-
-<div class="cap">
-  <input type="radio" name="cap" id="cap-cp" checked>
-  <input type="radio" name="cap" id="cap-ap">
-  <input type="radio" name="cap" id="cap-ca">
-
-  <div class="cap__tabs" role="group" aria-label="Choose two properties">
-    <label for="cap-cp">CP — consistent + partition tolerant</label>
-    <label for="cap-ap">AP — available + partition tolerant</label>
-    <label for="cap-ca">CA — consistent + available</label>
-  </div>
-
-  <svg class="cap__fig" viewBox="0 0 460 350" role="img"
-       aria-label="Venn diagram of consistency, availability and partition tolerance. Each overlap — CA, CP, AP — is a pair you can have; the centre, all three, is not available.">
-    <circle class="s s--c" cx="230" cy="120" r="100"/>
-    <circle class="s s--a" cx="162" cy="228" r="100"/>
-    <circle class="s s--p" cx="298" cy="228" r="100"/>
-
-    <text class="nm nm--c" x="230" y="66">Consistency</text>
-    <text class="nm nm--a" x="112" y="268">Availability</text>
-    <text class="nm nm--p" x="348" y="258">Partition</text>
-    <text class="nm nm--p" x="348" y="275">tolerance</text>
-
-    <g class="pr pr--ca">
-      <rect x="126" y="150" width="48" height="26" rx="7"/>
-      <text x="150" y="168">CA</text>
-    </g>
-    <g class="pr pr--cp">
-      <rect x="286" y="150" width="48" height="26" rx="7"/>
-      <text x="310" y="168">CP</text>
-    </g>
-    <g class="pr pr--ap">
-      <rect x="206" y="277" width="48" height="26" rx="7"/>
-      <text x="230" y="295">AP</text>
-    </g>
-
-    <text class="mid" x="230" y="209">pick 2</text>
-  </svg>
-
-  <div class="cap__out">
-    <div class="cap__p" data-p="cp">
-      <h4>You keep consistency and partition tolerance</h4>
-      <p>When the network splits, the system refuses to answer rather than
-      answer wrongly. Requests fail or block until the partition heals.</p>
-      <p class="cap__give">Given up: availability during a partition.</p>
-      <p class="cap__use">Banking, ledgers, inventory — anywhere a wrong answer
-      costs more than no answer.</p>
-    </div>
-
-    <div class="cap__p" data-p="ap">
-      <h4>You keep availability and partition tolerance</h4>
-      <p>Every node keeps answering during a split, so two nodes may return
-      different data for a while. They reconcile once the network returns.</p>
-      <p class="cap__give">Given up: consistency during a partition.</p>
-      <p class="cap__use">Feeds, carts, DNS, like counts — stale beats down.</p>
-    </div>
-
-    <div class="cap__p" data-p="ca">
-      <h4>You keep consistency and availability</h4>
-      <p>Only possible if partitions never happen — which, over a real network,
-      they do. In practice this describes a single machine, not a distributed
-      system.</p>
-      <p class="cap__give">Given up: surviving a network partition at all.</p>
-      <p class="cap__use">A single-node database. The theoretical corner of the
-      triangle.</p>
-    </div>
-  </div>
-</div>
-
-<p>The three properties, in plain terms:</p>
-
-<div class="quals">
-  <details class="qual" data-q="scalability" open>
-    <summary>Consistency<em>same data everywhere</em></summary>
-    <p>All nodes reflect the same data at the same time. In a collaborative tool
-    like Google Docs, one user's change should appear to everyone else
-    instantly.</p>
-  </details>
-
-  <details class="qual" data-q="availability">
-    <summary>Availability<em>always answers</em></summary>
-    <p>The system stays operational and responsive, regardless of what is
-    happening in the background. Even under heavy load, it responds.</p>
-  </details>
-
-  <details class="qual" data-q="reliability">
-    <summary>Partition tolerance<em>survives a split network</em></summary>
-    <p>The system keeps functioning when communication between its parts breaks
-    down. Like a group chat: if one person loses connection, the rest should
-    still be able to talk.</p>
-  </details>
-</div>
-
-<div class="note">
-  <p><b>Partitions are not optional.</b> Over a real network, cables are cut and
-  machines go unreachable. So P is not really a choice — the real question is
-  what you do when a partition happens: stay consistent, or stay available.</p>
-</div>
-
-
-<!-- ===================================================================== -->
-<h2 id="pacelc">PACELC — the part CAP leaves out</h2>
-
-<p>CAP only describes the system during a partition. But partitions are rare,
-and a system still has to make a trade the rest of the time. PACELC adds that
-half:</p>
-
-<p class="flow">if <b>P</b>artition → <b>A</b>vailability or <b>C</b>onsistency <span>·</span> <b>E</b>lse → <b>L</b>atency or <b>C</b>onsistency</p>
-
-<div class="branch">
-  <div class="branch__q">Is the network partitioned?</div>
-  <div class="branch__arms">
-    <div class="branch__arm" data-arm="p">
-      <b>P — yes</b>
-      <span>answer anyway, or stay correct?</span>
-      <em>A or C</em>
-    </div>
-    <div class="branch__arm" data-arm="e">
-      <b>E — else</b>
-      <span>answer fast, or wait for every replica?</span>
-      <em>L or C</em>
-    </div>
-  </div>
-</div>
-
-<table class="spec">
-  <thead>
-    <tr>
-      <th scope="col">System</th>
-      <th scope="col">During a partition</th>
-      <th scope="col">Otherwise</th>
-      <th scope="col">Usually written</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">Cassandra</th><td>stays available</td><td>favours low latency</td><td>PA / EL</td></tr>
-    <tr><th scope="row">DynamoDB</th><td>stays available</td><td>favours low latency</td><td>PA / EL</td></tr>
-    <tr><th scope="row">MongoDB</th><td>stays consistent</td><td>favours consistency</td><td>PC / EC</td></tr>
-    <tr><th scope="row">HBase</th><td>stays consistent</td><td>favours consistency</td><td>PC / EC</td></tr>
-  </tbody>
-</table>
-
-<p>Several of these are tunable per query, so treat the table as the default
-setting rather than a fixed property.</p>
-
-
-<!-- ===================================================================== -->
-<h2 id="availability">Availability in practice</h2>
-
-<p>Availability is how often the system is up when users need it, usually
-written as a percentage. The difference between the nines is larger than it
-looks.</p>
-
-<table class="spec">
-  <thead>
-    <tr>
-      <th scope="col">Uptime</th>
-      <th scope="col">Downtime per year</th>
-      <th scope="col">Downtime per month</th>
-      <th scope="col">Feels like</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th scope="row">99%</th><td>3.65 days</td><td>7.2 hours</td><td>an internal tool</td></tr>
-    <tr><th scope="row">99.9%</th><td>8.76 hours</td><td>43 minutes</td><td>a normal web service</td></tr>
-    <tr><th scope="row">99.99%</th><td>52 minutes</td><td>4.3 minutes</td><td>a paid platform</td></tr>
-    <tr><th scope="row">99.999%</th><td><span class="no">5 minutes</span></td><td>26 seconds</td><td>finance, medical, telecom</td></tr>
-  </tbody>
-</table>
-
-<div class="split">
-  <section class="split__card" data-kind="hld">
-    <h3>SLO — objective</h3>
-    <p class="split__q">A goal we set ourselves.</p>
-    <p>Internal targets for performance and availability. Missing one starts a
-    conversation, not a refund.</p>
-    <div class="eg">
-      <span class="eg__tag">example</span>
-      <p>Respond to 99.9% of requests in under 300 ms.</p>
-    </div>
-  </section>
-
-  <section class="split__card" data-kind="lld">
-    <h3>SLA — agreement</h3>
-    <p class="split__q">A promise made to customers.</p>
-    <p>A formal commitment. Fall below it and you may owe refunds or other
-    compensation.</p>
-    <div class="eg">
-      <span class="eg__tag">example</span>
-      <p>99.99% availability, or service credits apply.</p>
-    </div>
-  </section>
-</div>
-
-
-<!-- ===================================================================== -->
-<h2 id="resilience">Resilience and fault tolerance</h2>
-
-<p>Resilience means expecting the unexpected and preparing for it: redundant
-systems that take over on failure, and a design that
-<strong>degrades gracefully</strong> — if a non-critical feature breaks, the core
-keeps working.</p>
-
-<div class="quals">
-  <details class="qual" data-q="reliability">
-    <summary>Reliability<em>correct and consistent</em></summary>
-    <p>The system behaves correctly, and keeps behaving correctly over time.</p>
-  </details>
-
-  <details class="qual" data-q="availability">
-    <summary>Fault tolerance<em>survives the unexpected</em></summary>
-    <p>It handles failures it did not plan for — a server crashing, a network
-    outage — without taking everything down.</p>
-  </details>
-
-  <details class="qual" data-q="cost">
-    <summary>Redundancy<em>something ready to take over</em></summary>
-    <p>Backups or alternative components stand by, ready to step in when one
-    part fails.</p>
-  </details>
-</div>
-
-
-<!-- ===================================================================== -->
-<h2 id="speed">Speed: throughput, latency and response time</h2>
-
-<p>Performance is measured with three numbers that are easy to confuse. The
-first counts requests; the other two measure one.</p>
-
-<figure class="fig">
-  <svg class="pipes" viewBox="0 0 660 300" role="img"
-       aria-label="Throughput is how many requests pass per second. Latency is the time on the wire for one request. Response time is latency plus the server's processing time.">
-
-    <!-- ── throughput ── -->
-    <text class="hd" x="0" y="28">Throughput</text>
-    <text class="sub" x="0" y="43">how many, per second</text>
-    <path class="pipe" d="M150 64 H620"/>
-    <g class="dots">
-      <circle class="dot" cx="150" cy="64" r="5"/>
-      <circle class="dot" cx="150" cy="64" r="5"/>
-      <circle class="dot" cx="150" cy="64" r="5"/>
-      <circle class="dot" cx="150" cy="64" r="5"/>
-      <circle class="dot" cx="150" cy="64" r="5"/>
-      <circle class="dot" cx="150" cy="64" r="5"/>
-    </g>
-    <text class="unit" x="620" y="46">RPS · QPS · bytes/s</text>
-
-    <!-- ── one request ── -->
-    <text class="hd" x="0" y="132">One request</text>
-    <text class="sub" x="0" y="147">how long, for you</text>
-
-    <rect class="box" x="26" y="165" width="96" height="54" rx="9"/>
-    <text class="bx" x="74" y="189">Client</text>
-    <text class="bs" x="74" y="204">you</text>
-
-    <rect class="box box--srv" x="514" y="165" width="106" height="54" rx="9"/>
-    <text class="bx" x="567" y="189">Server</text>
-    <text class="bs" x="567" y="204">does the work</text>
-
-    <path class="pipe" d="M122 182 H514"/>
-    <path class="pipe" d="M514 206 H122"/>
-    <circle class="one" cx="122" cy="182" r="6"/>
-
-    <text class="tag" x="318" y="174">request travels →</text>
-    <text class="tag" x="318" y="222">← response travels</text>
-
-    <!-- latency bracket: the wire only -->
-    <path class="brk brk--lat" d="M122 238 V246 H514 V238"/>
-    <text class="brkt brkt--lat" x="318" y="260">latency — time on the wire</text>
-
-    <!-- response time bracket: everything -->
-    <path class="brk brk--rt" d="M122 268 V278 H620 V268"/>
-    <text class="brkt brkt--rt" x="371" y="292">response time = latency + processing</text>
-  </svg>
-  <figcaption>Throughput counts the stream. Latency measures the journey.
-  Response time is what the user actually waits for.</figcaption>
-</figure>
-
-<div class="trio">
-  <section class="trio__card" data-kind="move">
-    <h3>Throughput</h3>
-    <p>How much work the system handles over time.</p>
-    <ul class="pills pills--sm">
-      <li>RPS — server</li><li>QPS — database</li><li>bytes/s — data</li>
-    </ul>
-  </section>
-
-  <section class="trio__card" data-kind="store">
-    <h3>Latency</h3>
-    <p>How long one request spends getting there and back — the network cost,
-    before any work is done.</p>
-  </section>
-
-  <section class="trio__card" data-kind="transform">
-    <h3>Response time</h3>
-    <p>Latency plus the time the server spent processing. This is the number
-    the user experiences, and the one SLOs are written against.</p>
-  </section>
-</div>
-
-<div class="note">
-  <p><b>They pull against each other.</b> Batching operations raises throughput
-  — more work done per second — while delaying each individual response, which
-  raises response time. Faster in total, slower for you.</p>
-</div>
-
-<ul class="trades">
-  <li>
-    <span class="trades__move">Batch the writes</span>
-    <span class="trades__gain">higher throughput</span>
-    <span class="trades__cost">higher response time</span>
-  </li>
-  <li>
-    <span class="trades__move">Answer from any replica</span>
-    <span class="trades__gain">lower latency</span>
-    <span class="trades__cost">possibly stale data</span>
-  </li>
-  <li>
-    <span class="trades__move">Wait for every replica</span>
-    <span class="trades__gain">strong consistency</span>
-    <span class="trades__cost">higher response time</span>
-  </li>
-</ul>
-
-
-<!-- ===================================================================== -->
-<h2 id="numbers">Latency numbers worth knowing</h2>
-
-<p>Not to recite in an interview, but so that orders of magnitude are automatic.
-The bars are logarithmic — each step right is roughly ten times slower.</p>
-
-<ul class="lat">
-  <li><span class="lat__n">L1 cache reference</span><span class="lat__t"><span class="lat__b" style="--v:2%"></span></span><span class="lat__v">0.5 ns</span></li>
-  <li><span class="lat__n">Branch mispredict</span><span class="lat__t"><span class="lat__b" style="--v:12%"></span></span><span class="lat__v">5 ns</span></li>
-  <li><span class="lat__n">L2 cache reference</span><span class="lat__t"><span class="lat__b" style="--v:14%"></span></span><span class="lat__v">7 ns</span></li>
-  <li><span class="lat__n">Mutex lock / unlock</span><span class="lat__t"><span class="lat__b" style="--v:20%"></span></span><span class="lat__v">25 ns</span></li>
-  <li data-hl="true"><span class="lat__n">Main memory reference</span><span class="lat__t"><span class="lat__b" style="--v:27%"></span></span><span class="lat__v">100 ns</span></li>
-  <li><span class="lat__n">Send 1 KB over 1 Gbps</span><span class="lat__t"><span class="lat__b" style="--v:51%"></span></span><span class="lat__v">10 µs</span></li>
-  <li><span class="lat__n">SSD random read</span><span class="lat__t"><span class="lat__b" style="--v:65%"></span></span><span class="lat__v">150 µs</span></li>
-  <li data-hl="true"><span class="lat__n">Round trip in same datacentre</span><span class="lat__t"><span class="lat__b" style="--v:71%"></span></span><span class="lat__v">500 µs</span></li>
-  <li><span class="lat__n">Read 1 MB from SSD</span><span class="lat__t"><span class="lat__b" style="--v:74%"></span></span><span class="lat__v">1 ms</span></li>
-  <li><span class="lat__n">Disk seek</span><span class="lat__t"><span class="lat__b" style="--v:86%"></span></span><span class="lat__v">10 ms</span></li>
-  <li><span class="lat__n">Read 1 MB from spinning disk</span><span class="lat__t"><span class="lat__b" style="--v:90%"></span></span><span class="lat__v">20 ms</span></li>
-  <li data-hl="true"><span class="lat__n">Packet California → Netherlands → California</span><span class="lat__t"><span class="lat__b" style="--v:100%"></span></span><span class="lat__v">150 ms</span></li>
-</ul>
-
-<p>The three ratios that do the real work:</p>
-
-<ul class="ticks">
-  <li>memory is about <b>100×</b> faster than an SSD read</li>
-  <li>an SSD read is about <b>100×</b> faster than a disk seek</li>
-  <li>crossing a continent costs about <b>300×</b> a trip across the datacentre
-  — and no amount of optimisation moves the speed of light</li>
-</ul>
-
-<div class="eg">
-  <span class="eg__tag">why it matters</span>
-  <p>A page that makes 20 sequential calls to a service in another region has
-  already spent 3 seconds before doing any work. The same 20 calls inside one
-  datacentre cost 10 ms. Most "slow system" problems are a count of round trips,
-  not a slow line of code.</p>
-</div>
-
-<blockquote>
-  CAP is not a menu you order from once. It is the question your system answers
-  every time the network misbehaves — whether you decided the answer or not.
-</blockquote>
+        <div class="type-card" style="--t: #d97706;">
+          <b>Partition tolerance</b><span>Works despite network failures</span>
+        </div>
+      </div>
+
+      <p>
+        This gives three combinations:
+      </p>
+
+
+      <!-- CP -->
+      <details class="sub-block" id="cp" style="--t: #7c3aed;">
+        <summary><h3 class="sub">CP — Consistency + Partition tolerance</h3></summary>
+        <div class="sub-body">
+
+          <p>
+            When the network splits, the system <b>rejects or delays some requests</b>
+            rather than return data that may be <b style="color: #dc2626;">stale</b>.
+            Some users may get an <b style="color: #dc2626;">error or timeout</b>
+            until the network recovers.
+          </p>
+
+          <div class="note">
+            <b>Example:</b> A bank transfer system may reject a transfer if it cannot
+            reach the required data, rather than risk processing it with
+            <b style="color: #dc2626;">outdated information</b>.
+            <span class="real">Real systems: <b>ZooKeeper</b>, <b>etcd</b>, <b>Consul</b>, <b>HBase</b>, <b>Google Spanner</b>, <b>CockroachDB</b>, <b>MongoDB</b> (default settings)</span>
+          </div>
+
+        </div>
+      </details>
+
+
+      <!-- AP -->
+      <details class="sub-block" id="ap" style="--t: #0d9488;">
+        <summary><h3 class="sub">AP — Availability + Partition tolerance</h3></summary>
+        <div class="sub-body">
+
+          <p>
+            When the network splits, every node <b>keeps answering</b> with the data it
+            has. The system <b style="color: #16a34a;">never goes down</b>, but some
+            answers may be <b style="color: #dc2626;">out of date</b>. Nodes sync up once
+            the network is back (<b>eventual consistency</b>).
+          </p>
+
+          <div class="note">
+            <b>Example:</b> A social media feed. If a data center is cut off, users there
+            still see posts, just <b style="color: #d97706;">missing the newest ones</b>
+            for a few minutes.
+            <span class="real">Real systems: <b>Cassandra</b>, <b>DynamoDB</b>, <b>CouchDB</b>, <b>Riak</b>, <b>ScyllaDB</b>, <b>DNS</b></span>
+          </div>
+
+        </div>
+      </details>
+
+
+      <!-- CA -->
+      <details class="sub-block" id="ca" style="--t: #db2777;">
+        <summary><h3 class="sub">CA — Consistency + Availability</h3></summary>
+        <div class="sub-body">
+
+          <p>
+            The system provides both <b>consistency</b> and <b>availability</b> as long
+            as there is <b>no network partition</b>. If a partition occurs, the system
+            must give up either consistency or availability, so it cannot remain CA
+            during the partition.
+          </p>
+
+          <div class="note">
+            <b>Example:</b> A single database server can provide both consistency and
+            availability because there is no distributed network partition between replicas.
+            <span class="real">Examples: single-node <b>PostgreSQL</b>, <b>MySQL</b>, <b>SQLite</b>, <b>SQL Server</b></span>
+          </div>
+
+        </div>
+      </details>
+
+
+      <!-- ===================================================================== -->
+      <h2 id="pacelc">PACELC — extension of CAP</h2>
+
+      <p>
+        A <b>partition</b> is when a network failure prevents parts of a distributed
+        system from <b style="color: #dc2626;">communicating</b> with each other.
+      </p>
+
+      <p>
+        CAP describes what happens <b>during a partition</b>. When the network works
+        normally, CAP does not force a consistency-vs-availability choice.
+      </p>
+
+      <p>
+        <b style="color: var(--c-foundations);">PACELC</b> covers both cases:
+        if there is a <b>P</b>artition, choose <b style="color: #16a34a;">A</b>vailability
+        or <b style="color: #2563eb;">C</b>onsistency;
+        <b>E</b>lse, choose <b style="color: #d97706;">L</b>atency or
+        <b style="color: #2563eb;">C</b>onsistency.
+      </p>
+
+
+      <figure class="split__fig" style="margin-bottom: 20px;">
+        <img src="../assets/img/foundations/cap_3.png"
+             alt="PACELC decision tree: if there is a partition, choose availability or consistency (the CAP theorem); if there is no partition, choose latency or consistency."
+             loading="lazy">
+      </figure>
+
+      <p>
+        Why is there a trade-off when nothing is broken? Every write must be
+        <b>copied to the replicas</b>. The system has two options:
+      </p>
+
+      <ul>
+        <li>
+          <b>Wait</b> for the replicas to confirm before answering:
+          reads are <b style="color: #16a34a;">always up to date</b>, but every write is
+          <b style="color: #dc2626;">slower</b>.
+        </li>
+        <li>
+          <b>Answer right away</b> and copy in the background:
+          responses are <b style="color: #16a34a;">fast</b>, but another replica may
+          <b style="color: #dc2626;">briefly return old data</b>.
+        </li>
+      </ul>
+
+      <p>
+        Most systems pick the <b>same side in both cases</b>, giving two common types:
+      </p>
+
+
+      <!-- PA / EL -->
+      <details class="sub-block" id="pa-el" style="--t: #0d9488;">
+        <summary><h3 class="sub">PA / EL — Availability and low latency</h3></summary>
+        <div class="sub-body">
+
+          <p>
+            The system always <b>prefers speed</b>. During a partition it
+            <b style="color: #16a34a;">keeps answering</b>, and in normal operation it
+            <b style="color: #16a34a;">replies without waiting</b> for all replicas.
+            The cost is that reads can be <b style="color: #dc2626;">briefly stale</b>.
+          </p>
+
+          <div class="note">
+            <b>Example:</b> A shopping cart. Adding an item should feel
+            <b>instant</b>, even if another server sees the update a moment later.
+            <span class="real">Real systems: <b>Cassandra</b>, <b>DynamoDB</b>, <b>Riak</b>, <b>ScyllaDB</b></span>
+          </div>
+
+        </div>
+      </details>
+
+
+      <!-- PC / EC -->
+      <details class="sub-block" id="pc-ec" style="--t: #7c3aed;">
+        <summary><h3 class="sub">PC / EC — Consistency always</h3></summary>
+        <div class="sub-body">
+
+          <p>
+            The system always <b>prefers correct data</b>. During a partition it
+            <b style="color: #dc2626;">rejects some requests</b>, and in normal operation
+            it <b style="color: #dc2626;">waits for replicas</b> before answering.
+            The cost is <b>higher latency</b>.
+          </p>
+
+          <div class="note">
+            <b>Example:</b> A payment system. A few extra milliseconds per
+            transaction is fine; <b style="color: #dc2626;">a wrong balance is not</b>.
+            <span class="real">Real systems: <b>HBase</b>, <b>MongoDB</b> (default settings), <b>Google Spanner</b>, <b>CockroachDB</b></span>
+          </div>
+
+        </div>
+      </details>
+
+      <p class="note">
+        Mixed types exist (<b>PA / EC</b>, <b>PC / EL</b>) but are less common.
+      </p>
+
+
+      <h3 id="pacelc-dbs">Real databases</h3>
+
+      <div style="overflow-x: auto;">
+      <table class="spec">
+        <thead>
+          <tr>
+            <th scope="col">System</th>
+            <th scope="col">During a partition</th>
+            <th scope="col">Otherwise</th>
+            <th scope="col">Written</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Cassandra</th>
+            <td>stays available</td>
+            <td>favors low latency</td>
+            <td>PA / EL</td>
+            <td>Any replica can accept a write and reply once <b>one replica</b> confirms; the others catch up later.</td>
+          </tr>
+          <tr>
+            <th scope="row">DynamoDB</th>
+            <td>stays available</td>
+            <td>favors low latency</td>
+            <td>PA / EL</td>
+            <td>Reads are <b>eventually consistent by default</b>; strongly consistent reads are optional and slower.</td>
+          </tr>
+          <tr>
+            <th scope="row">MongoDB</th>
+            <td>stays consistent</td>
+            <td>favors consistency</td>
+            <td>PC / EC</td>
+            <td>All writes go to <b>one primary</b> and wait for a <b>majority</b> of replicas; the cut-off side cannot accept writes.</td>
+          </tr>
+          <tr>
+            <th scope="row">HBase</th>
+            <td>stays consistent</td>
+            <td>favors consistency</td>
+            <td>PC / EC</td>
+            <td>Each piece of data is served by <b>exactly one server</b>; if it is unreachable, that data is unavailable until reassigned.</td>
+          </tr>
+          <tr>
+            <th scope="row">Google Spanner</th>
+            <td>stays consistent</td>
+            <td>favors consistency</td>
+            <td>PC / EC</td>
+            <td>Every write waits for a <b>majority vote</b> across replicas, even across continents.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p class="note">
+        Many databases can be <b>tuned</b> toward consistency or latency
+        (for example, stronger read settings in Cassandra or DynamoDB).
+        These labels describe their <b>default behavior</b>.
+      </p>
 
     </article>
     <nav data-pager aria-label="Previous and next page"></nav>

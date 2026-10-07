@@ -18,138 +18,279 @@
     <p class="crumb"><a href="../index.html">home</a> / Foundations</p>
     <article class="prose">
 
-<h1>Trade-offs</h1>
+      <h1 style="color: var(--c-foundations);">Trade-offs</h1>
 
-<p class="lede">There is no best architecture. Every decision in this section
-bought something and charged for it — this page collects the bills.</p>
-
-
-<h2>1. Why there is no right answer</h2>
-
-<p>Look back at what the previous pages did. Adding servers bought capacity and
-charged a load balancer and stateless application code. Caching bought speed and
-charged staleness. Replication bought survival and charged consistency. Strong
-consistency bought correctness and charged latency.</p>
-
-<p>Nothing was free, and nothing was wrong. Each one was the right choice for
-some system and the wrong one for another. That is what people mean when they
-say a design question has no correct answer — not that anything goes, but that
-the answer depends on which cost you can afford.</p>
-
-<div class="note">
-  <p><b>This is what interviews are testing.</b> Naming a cache is not the
-  answer; knowing that you have just introduced stale data, and saying which data
-  can tolerate it, is. A design is judged by whether you can state its price.</p>
-</div>
+      <p class="lede">
+        There is <b>no best architecture</b>. Every decision in this section
+        <b style="color: #16a34a;">bought something</b> and
+        <b style="color: #dc2626;">charged for it</b>. This page collects the bills.
+      </p>
 
 
-<h2>2. The recurring trade-offs</h2>
+      <!-- ===================================================================== -->
+      <h2 id="recurring">The trade-offs</h2>
 
-<p>The same handful shows up in almost every system.</p>
-
-<div class="tradeoffs">
-
-  <div class="to">
-    <h4>Consistency vs availability</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>Every read is correct, everywhere.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>Slower writes, and the system may refuse requests when machines cannot reach each other.</p></div>
-    <p class="to-note">Money and inventory take the cost. Feeds and counters do not.</p>
-  </div>
-
-  <div class="to">
-    <h4>Latency vs throughput</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>More total work done per second by batching and queueing.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>Each individual request waits longer.</p></div>
-    <p class="to-note">Interactive pages want low latency; background jobs want high throughput.</p>
-  </div>
-
-  <div class="to">
-    <h4>Scale up vs scale out</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>Scaling out removes the ceiling and survives a machine dying.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>A load balancer, stateless servers, and a distributed system to operate.</p></div>
-    <p class="to-note">Scaling up first is not a mistake — it buys time cheaply.</p>
-  </div>
-
-  <div class="to">
-    <h4>Caching vs freshness</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>Far faster reads and much less load on the database.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>Users can see out-of-date data, and you now own the problem of when to invalidate it.</p></div>
-    <p class="to-note">Ask how old a value may be before anyone is harmed.</p>
-  </div>
-
-  <div class="to">
-    <h4>Synchronous vs asynchronous</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>Doing work in the background makes the response instant and absorbs traffic spikes.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>The user leaves before the work is finished, so you need retries, status and failure handling.</p></div>
-    <p class="to-note">Send the confirmation email in the background; take the payment in the request.</p>
-  </div>
-
-  <div class="to">
-    <h4>Simple vs scalable</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>Headroom for traffic you expect later.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>More moving parts to build, deploy, debug and pay for — today, for a problem you may never have.</p></div>
-    <p class="to-note">The most common failure in design is solving a scale you do not have.</p>
-  </div>
-
-  <div class="to">
-    <h4>Cost vs everything else</h4>
-    <div class="to-row"><span class="gain">You gain</span><p>Speed, redundancy and capacity, all of which are purchasable.</p></div>
-    <div class="to-row"><span class="cost">You pay</span><p>Literally — servers, replicas and extra data centres are line items every month.</p></div>
-    <p class="to-note">Four nines and five nines are an engineering question and a budget question.</p>
-  </div>
-
-</div>
+      <p>
+        The same few show up in almost every system.
+      </p>
 
 
-<h2>3. How to make the choice</h2>
-
-<p>The trade-off itself never tells you which side to take. What decides it is
-the product, and three questions usually settle it:</p>
-
-<ul style="margin:.4rem 0 0; line-height:1.55;">
-  <li><b>What breaks if this is wrong?</b> Wrong money is unacceptable; a like
-  count that is briefly off is not.</li>
-  <li><b>What scale are we actually at?</b> Estimate it. Most systems are far
-  smaller than the design they are given.</li>
-  <li><b>What can we afford — in money and in people?</b> A design your team
-  cannot operate at 3 a.m. is not a working design.</li>
-</ul>
-
-<p>Then say the cost out loud. "We cache the restaurant list for 60 seconds,
-so a menu change can take a minute to appear, and that is acceptable" is a
-complete decision. "We add a cache" is not.</p>
-
-
-<h2>4. The end of Foundations</h2>
-
-<p>You now have the mental model the rest of the guide is built on: how one
-machine runs code, why a single machine stops being enough, what adding machines
-costs, how to size a system before designing it, how to measure whether it is
-good, and what has to be given up to make it correct.</p>
-
-<p>Everything that follows is detail on the pieces named along the way — load
-balancers, caches, databases, queues — and how to assemble them into systems.</p>
+      <!-- Consistency vs availability -->
+      <details class="sub-block" id="t-ca" style="--t: #2563eb;">
+        <summary><h3 class="sub">Consistency vs availability</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #2563eb;">
+              <b>Consistency</b>
+              <span class="vs-tag gain">Every read is correct, everywhere</span>
+              <span class="vs-tag cost">Slower writes; may refuse requests during a partition</span>
+              <div class="vs-when"><small>Use for</small><span>Money</span><span>Inventory</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #16a34a;">
+              <b>Availability</b>
+              <span class="vs-tag gain">Always answers, even during failures</span>
+              <span class="vs-tag cost">Some answers may be out of date</span>
+              <div class="vs-when"><small>Use for</small><span>Feeds</span><span>Likes</span><span>Counters</span></div>
+            </div>
+          </div>
+        </div>
+      </details>
 
 
-<h2>Recap</h2>
+      <!-- Latency vs throughput -->
+      <details class="sub-block" id="t-lt" style="--t: #d97706;">
+        <summary><h3 class="sub">Latency vs throughput</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #d97706;">
+              <b>Low latency</b>
+              <span class="vs-tag gain">Each request is answered fast</span>
+              <span class="vs-tag cost">Less total work per second (no batching)</span>
+              <div class="vs-when"><small>Use for</small><span>Web pages</span><span>Search</span><span>Games</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #7c3aed;">
+              <b>High throughput</b>
+              <span class="vs-tag gain">More total work per second by batching and queueing</span>
+              <span class="vs-tag cost">Each item waits longer</span>
+              <div class="vs-when"><small>Use for</small><span>Background jobs</span><span>Reports</span><span>Data pipelines</span></div>
+            </div>
+          </div>
+        </div>
+      </details>
 
-<table class="tbl">
-  <thead><tr><th>Choice</th><th>Gain</th><th>Cost</th></tr></thead>
-  <tbody>
-    <tr><td>Strong consistency</td><td>Always correct reads</td><td>Slower, less available</td></tr>
-    <tr><td>Batching</td><td>Higher throughput</td><td>Higher latency</td></tr>
-    <tr><td>Scaling out</td><td>No ceiling, survives failure</td><td>Complexity</td></tr>
-    <tr><td>Caching</td><td>Speed</td><td>Stale data</td></tr>
-    <tr><td>Async work</td><td>Fast responses</td><td>Failure handling</td></tr>
-    <tr><td>More redundancy</td><td>Higher availability</td><td>Money</td></tr>
-  </tbody>
-</table>
+
+      <!-- Scale up vs scale out -->
+      <details class="sub-block" id="t-scale" style="--t: #0d9488;">
+        <summary><h3 class="sub">Scale up vs scale out</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #0d9488;">
+              <b>Scale up</b>
+              <span class="vs-tag gain">Simple, no code changes</span>
+              <span class="vs-tag cost">Hard ceiling; one machine is a single point of failure</span>
+              <div class="vs-when"><small>Use for</small><span>Early stage</span><span>Hard-to-split databases</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #2563eb;">
+              <b>Scale out</b>
+              <span class="vs-tag gain">No ceiling, survives a machine dying</span>
+              <span class="vs-tag cost">Load balancer, stateless servers, a distributed system to run</span>
+              <div class="vs-when"><small>Use for</small><span>Large traffic</span><span>Fast growth</span></div>
+            </div>
+          </div>
+          <div class="note">
+            Scaling up first is <b>not a mistake</b>. It buys time cheaply.
+          </div>
+        </div>
+      </details>
+
+
+      <!-- Stateful vs stateless -->
+      <details class="sub-block" id="t-state" style="--t: #db2777;">
+        <summary><h3 class="sub">Stateful vs stateless</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #db2777;">
+              <b>Stateful</b>
+              <span class="vs-tag gain">Server remembers the user; requests stay small</span>
+              <span class="vs-tag cost">User is tied to one server; if it dies, the session is lost</span>
+              <div class="vs-when"><small>Use for</small><span>WebSockets</span><span>Game servers</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #0d9488;">
+              <b>Stateless</b>
+              <span class="vs-tag gain">Any server can handle any request; easy to scale</span>
+              <span class="vs-tag cost">State moves to a shared store (Redis, DB) or into each request (tokens)</span>
+              <div class="vs-when"><small>Use for</small><span>Most web APIs</span></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+
+      <!-- Caching vs freshness -->
+      <details class="sub-block" id="t-cache" style="--t: #d97706;">
+        <summary><h3 class="sub">Caching vs freshness</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #d97706;">
+              <b>Cache it</b>
+              <span class="vs-tag gain">Far faster reads, much less database load</span>
+              <span class="vs-tag cost">Stale data; deciding when to invalidate is now your problem</span>
+              <div class="vs-when"><small>Use for</small><span>Product pages</span><span>Profiles</span><span>Configs</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #2563eb;">
+              <b>Always fresh</b>
+              <span class="vs-tag gain">Every read is the latest value</span>
+              <span class="vs-tag cost">Every read hits the database: slower, more load</span>
+              <div class="vs-when"><small>Use for</small><span>Balances</span><span>Stock at checkout</span></div>
+            </div>
+          </div>
+          <div class="note">
+            Ask: <b>how old can this value be before anyone is harmed?</b>
+          </div>
+        </div>
+      </details>
+
+
+      <!-- Sync vs async -->
+      <details class="sub-block" id="t-sync" style="--t: #7c3aed;">
+        <summary><h3 class="sub">Synchronous vs asynchronous</h3></summary>
+        <div class="sub-body">
+          <figure class="split__fig">
+            <img src="../assets/img/foundations/tradeoffs_3.png"
+                 alt="Synchronous: the user waits while the server sends an email. Asynchronous: the server replies right away and the email goes into a queue."
+                 loading="lazy">
+          </figure>
+          <div class="versus">
+            <div class="vs-side" style="--t: #2563eb;">
+              <b>Synchronous</b>
+              <span class="vs-tag gain">User gets the result right away; simple to build</span>
+              <span class="vs-tag cost">User waits; one slow step slows everything</span>
+              <div class="vs-when"><small>Use for</small><span>Payments</span><span>Login</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #7c3aed;">
+              <b>Asynchronous</b>
+              <span class="vs-tag gain">Instant response; absorbs traffic spikes</span>
+              <span class="vs-tag cost">Needs retries, status tracking and failure handling</span>
+              <div class="vs-when"><small>Use for</small><span>Emails</span><span>Video processing</span><span>Notifications</span></div>
+            </div>
+          </div>
+          <div class="note">
+            Take the <b>payment</b> in the request. Send the <b>confirmation email</b> in the background.
+          </div>
+        </div>
+      </details>
+
+
+      <!-- Simple vs scalable -->
+      <details class="sub-block" id="t-simple" style="--t: #16a34a;">
+        <summary><h3 class="sub">Simple vs scalable</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #16a34a;">
+              <b>Simple</b>
+              <span class="vs-tag gain">Fast to build, easy to debug</span>
+              <span class="vs-tag cost">May need rework if traffic grows a lot</span>
+              <div class="vs-when"><small>Use for</small><span>New products</span><span>Small teams</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #7c3aed;">
+              <b>Scalable</b>
+              <span class="vs-tag gain">Headroom for future traffic</span>
+              <span class="vs-tag cost">More parts to build, run and pay for, today</span>
+              <div class="vs-when"><small>Use for</small><span>Known large scale</span></div>
+            </div>
+          </div>
+          <div class="note">
+            The most common design mistake is <b style="color: #dc2626;">solving a scale you do not have</b>.
+          </div>
+        </div>
+      </details>
+
+
+      <!-- Cost vs everything -->
+      <details class="sub-block" id="t-cost" style="--t: #dc2626;">
+        <summary><h3 class="sub">Cost vs everything else</h3></summary>
+        <div class="sub-body">
+          <div class="versus">
+            <div class="vs-side" style="--t: #16a34a;">
+              <b>Spend less</b>
+              <span class="vs-tag gain">Lower monthly bill</span>
+              <span class="vs-tag cost">Less redundancy, capacity and speed</span>
+              <div class="vs-when"><small>Use for</small><span>Internal tools</span><span>Early products</span></div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-side" style="--t: #2563eb;">
+              <b>Spend more</b>
+              <span class="vs-tag gain">Speed, redundancy and capacity</span>
+              <span class="vs-tag cost">Servers, replicas and extra data centers, every month</span>
+              <div class="vs-when"><small>Use for</small><span>Revenue-critical systems</span></div>
+            </div>
+          </div>
+          <div class="note">
+            Four nines vs five nines is a <b>budget</b> question as much as an engineering one.
+          </div>
+        </div>
+      </details>
+
+
+      <!-- ===================================================================== -->
+      <h2 id="choose">How to make the choice</h2>
+
+      <p>
+        There is no universal choice. The right trade-off depends on the
+        <b style="color: #dc2626;">system's requirements</b>.
+      </p>
+
+      <div class="types types--3">
+        <div class="type-card" style="--t: #0d9488;">
+          <b>What does the system require?</b>
+        </div>
+
+        <div class="type-card" style="--t: #d97706;">
+          <b>What scale do we need?</b>
+        </div>
+
+        <div class="type-card" style="--t: #2563eb;">
+          <b>What complexity can we handle?</b>
+        </div>
+      </div>
+
+      <p>
+        A good design explains <b>what is gained and what is given up</b>.
+      </p>
+
+      <div class="say">
+        <p class="bad">"We choose <b>stronger consistency</b>."</p>
+        <p class="good">
+          "We choose <b>stronger consistency</b> because <b>stale data</b> is not acceptable here,
+          even if <b>some requests may take longer</b>."
+        </p>
+      </div>
 
     </article>
+    <nav data-pager aria-label="Previous and next page"></nav>
   </main>
+  <aside class="toc"></aside>
 </div>
-<script src="../assets/js/site.js"></script>
 <script src="../assets/js/nav.js"></script>
 <script src="../assets/js/app.js"></script>
+<script>
+  // Open a collapsed block when its card (or a #hash link) is used
+  function openFromHash() {
+    const el = document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === "DETAILS") {
+      el.open = true;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
+</script>
 </body>
 </html>
